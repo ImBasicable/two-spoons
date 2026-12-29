@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two Spoons</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#4a2a48;color:#6a2f4f;font-family:"Trebuchet MS",Verdana,sans-serif;overflow:hidden}
+#wrap{position:fixed;inset:0;display:grid;place-items:center}
+#stage{position:relative;width:min(100vw,160vh);aspect-ratio:8/5;container-type:inline-size;overflow:hidden}
+#cv{width:100%;height:100%;display:block;touch-action:none}
+#ov{position:absolute;inset:0;overflow:auto;padding:1em;font-size:max(10px,calc(100cqw/60));scrollbar-color:#e8a58c #0000}
+#ov[hidden]{display:none!important}
+#ov.dim{background:#4a2a48b8;display:grid;place-items:center}
+#ov.title{display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.pic{display:block;max-width:100%}
+h1,h2,h3,p{margin:0}h1{font-size:4.6em;letter-spacing:-.03em;color:#fff6e2;text-shadow:0 .05em 0 #e8685a,0 .1em 0 #a8405a,0 .16em .3em #4a2a4888;line-height:1}
+h2{font-size:1.6em;color:#7a3a55}h3{font-size:1.08em;color:#7a3a55}p{line-height:1.35}small{font-size:.8em}
+.logo{text-align:center;padding-top:.4em}.logo p{display:inline-block;margin-top:.7em;background:#fffaf0;padding:.35em 1em;border-radius:2em;font-weight:bold}
+button{font:inherit;font-weight:bold;color:#7a3a55;background:linear-gradient(#fffdf4,#ffe0b8);border:0;border-radius:2em;padding:.5em 1.1em;cursor:pointer;box-shadow:0 .2em 0 #c98a5f;display:inline-flex;align-items:center;justify-content:center;gap:.5em}
+button:hover:not(:disabled){filter:brightness(1.05);transform:translateY(-1px)}button:active:not(:disabled){transform:translateY(.12em);box-shadow:0 .08em 0 #c98a5f}
+button.hot{background:linear-gradient(#ffa07f,#e2524c);color:#fff;box-shadow:0 .2em 0 #b83c40;text-shadow:0 1px 1px #8a2a3a88}
+button:disabled{opacity:.6;cursor:default;box-shadow:none}
+button.link{background:none;box-shadow:none;padding:.2em;font-size:.82em;color:#a8405a}
+:focus-visible{outline:.2em solid #5a9fcf;outline-offset:.12em}
+.bigs{display:flex;gap:1em;flex-wrap:wrap;justify-content:center;margin-top:auto}.big{flex-direction:column;border-radius:1.6em;padding:.8em 1.1em;font-size:1.1em;min-width:9em}
+#msg{min-height:1.3em;font-weight:bold;color:#a8304a;text-align:center}.title #msg{background:#fffaf0;border-radius:2em;padding:.3em 1em;margin:.6em}.title #msg:empty{visibility:hidden}
+.vrow{display:flex;align-items:center;gap:1em}.vrow button{font-size:.85em}.snd{width:100%;display:grid;gap:.6em;text-align:left}.snd input{padding:0;border:0;background:none;accent-color:#ec5f55;height:1.8em}.ver{font-size:.75em;color:#fff6e2}
+.card{background:linear-gradient(#fffdf6,#ffe9cf);border-radius:1.8em;padding:1.2em 1.4em;box-shadow:0 .35em 0 #d9947a;display:flex;flex-direction:column;gap:.7em;width:100%}
+.slim{max-width:29em}.wide{max-width:56em}.center{align-items:center;text-align:center}.card>button{align-self:center}
+label{display:block;font-size:.88em;font-weight:bold}input,select{font:inherit;font-size:1.05em;width:100%;padding:.45em .7em;margin-top:.2em;border:2px solid #e3b79c;border-radius:.9em;background:#fff;color:#4a2a48}select{width:auto}
+#code{text-transform:uppercase;letter-spacing:.3em;font-size:1.6em;text-align:center}#bigcode{font-size:3em;font-weight:bold;letter-spacing:.2em;padding-left:.2em;color:#d8485a}
+.row{display:flex;gap:.6em;flex-wrap:wrap;align-items:center}.mid{justify-content:center}.tight{gap:.8em}
+.money{display:inline-flex;align-items:center;gap:.25em}
+.how{display:grid;grid-template-columns:repeat(4,1fr);gap:.8em}.tip{font-size:.86em}.tip .pic,.slot .pic{width:100%!important}.tip b{display:block;margin-top:.3em;color:#c9473f}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:.9em}.slot{background:#fff;border-radius:1.4em;padding:.8em;display:flex;flex-direction:column;gap:.45em;box-shadow:0 .2em 0 #ecc4a8}.slot.empty{background:#fff8ee}.slot .link{align-self:center}
+.facts{display:grid;gap:.2em;font-size:.92em}.shared{display:grid;gap:.4em}.srow{display:flex;justify-content:space-between;align-items:center;gap:1em;background:#fff;border-radius:1em;padding:.4em .8em;font-size:.9em}
+summary{cursor:pointer;font-weight:bold;font-size:.9em}details{display:grid;gap:.4em}details .row{margin-top:.5em}
+#ov.lobby{display:flex;flex-direction:column;gap:.7em;padding:.9em;overflow:hidden;background:#4a2a4866}#ov.side{background:none;padding-left:46%}
+.bar0,.foot{display:flex;align-items:center;gap:1em;background:#fffaf0;border-radius:1.5em;padding:.45em 1.2em;box-shadow:0 .2em 0 #d9947a}.bar0 h2{font-size:1.3em}.purse{display:flex;gap:1.2em;margin-left:auto;font-size:1.25em}.who{background:#d8f2d2;border-radius:2em;padding:.25em .9em;font-weight:bold;font-size:.9em}
+.foot{justify-content:space-between}.open{font-size:1.25em;padding:.5em 1.6em}
+.main{flex:1;min-height:0;display:flex;gap:.7em}.nav{display:grid;gap:.4em;align-content:stretch;width:8.4em;grid-auto-rows:1fr}.tab{flex-direction:column;gap:0;padding:.2em;border-radius:1.2em;font-size:.88em;position:relative}.tab.on{background:linear-gradient(#ffd98a,#ffa87f)}.tab em{position:absolute;top:.1em;right:.4em;background:#e2524c;color:#fff;border-radius:1em;width:1.4em;font-style:normal}
+.tab .pic{width:auto!important;height:2.7em}
+.page{flex:1;overflow:auto;background:linear-gradient(#fffdf6,#ffe9cf);border-radius:1.6em;padding:1em;display:flex;flex-direction:column;gap:.8em;scrollbar-color:#e8a58c #0000}
+.page>*{flex-shrink:0}.page>button{align-self:start}
+.panel{background:#fff;border-radius:1.3em;padding:.8em 1em;box-shadow:0 .18em 0 #ecc4a8}.sum,.fresh,.recipe,.saveNow{display:flex;gap:1em;align-items:center}.fresh{background:#ffe08a}.two{display:grid;grid-template-columns:1fr 1fr;gap:.8em}.panel.center{display:flex;flex-direction:column;gap:.3em}
+.recipe>div{display:flex;flex-direction:column;gap:.55em}.recipe .center{align-items:center}
+.dark>.pic,.dark.rcard .pic{filter:grayscale(.85) opacity(.4)}.res.dark>.pic{filter:brightness(0) opacity(.25)}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.7em}.rcard{flex-direction:column;gap:.15em;border-radius:1.2em;padding:.5em .3em;background:#fff;box-shadow:0 .18em 0 #ecc4a8;font-size:.88em}.rcard.on{background:#ffe7a0;box-shadow:0 0 0 .2em #ffb52e}
+.side .nav{width:6em}.side .grid{grid-template-columns:repeat(2,1fr)}.side .bar0{padding:.4em .8em}.dgroup{display:grid;gap:.4em}
+.fuses{display:grid;grid-template-columns:1fr 1fr;gap:.8em}.fuse{display:grid;grid-template-columns:1fr auto 1fr auto 1.4fr;align-items:center;gap:.3em;text-align:center}.fuse>button,.fuse>.good{grid-column:1/-1;justify-self:center}.fuse.ready{background:#ffe7a0}.par,.res{display:grid;justify-items:center;gap:.15em;font-size:.88em}.plus{font-size:1.5em;font-weight:bold}
+.bar{height:.7em;width:100%;min-width:3em;background:#f3dccb;border-radius:1em;overflow:hidden}.bar i{display:block;height:100%;background:#5fc487;border-radius:1em}
+.ups{display:grid;grid-template-columns:1fr 1fr;gap:.7em}.up{display:grid;grid-template-columns:auto 1fr auto;gap:.7em;align-items:center}.up p{font-size:.85em}.pips{display:flex;gap:.25em;margin:.2em 0}.pips i{width:1em;height:.5em;border-radius:1em;background:#f0d5c4}.pips i.on{background:#ffb52e}.buy{padding:.5em .8em}.max{color:#3f8a58}
+.chain{display:flex;gap:.4em;flex-wrap:wrap}.step{background:#fff3e2;border-radius:1em;padding:.2em .5em;text-align:center}.chips{display:flex;gap:.5em;flex-wrap:wrap}.chip{display:grid;justify-items:center}
+.good{color:#2f7a4a;font-weight:bold}.dimmed{opacity:.75}.warn{font-weight:bold;color:#a8304a}
+#turn{display:none}@media (orientation:portrait) and (max-width:700px){#turn{display:block;position:fixed;left:0;right:0;bottom:8vh;text-align:center;color:#fff1e0;font-weight:bold;padding:1em}}
+@media (prefers-reduced-motion:reduce){button:hover{transform:none!important}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage"><canvas id="cv" width="1920" height="1200" role="img" aria-label="Two Spoons kitchen"></canvas><div id="ov"></div></div></div>
+<div id="turn">Turn your phone sideways to cook.</div>
+<script>
+'use strict';
+let g=document.getElementById('cv').getContext('2d');
