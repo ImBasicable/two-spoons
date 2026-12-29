@@ -33,7 +33,7 @@ function soundScreen(back){const n=dom('p','');const show=()=>{n.textContent='No
 function joinScreen(){screenOf('dim',box('card slim',dom('h2','Join a kitchen'),pic(320,90,()=>{critter(110,90,.5,looks(0,{wave:1}));critter(210,90,.5,looks(1,{}));heart(160,30,.8,1)},true),dom('p','Type the code your partner sees on their screen.'),
   field('Room code','code','ABCDE',5),box('row',button('Join',join,'hot'),button('Back',()=>{hangUp();title()})),msgLine('')));document.getElementById('code').focus()}
 function howTo(back){screenOf('dim',box('card wide',dom('h2','How to play'),box('how',...['order','scatter','stack','draw','pour','ice','cook','flip','cut','refill','serve','fuse'].map((k,i)=>box('tip',pic(200,96,()=>demo(k,200,96),true),dom('b',['Take orders','Add toppings','Stack fillings','Draw sauces','Pour liquids','Drop ice','Watch the heat','Help it cook','Slice it','Refill tubs','Serve','Fuse recipes'][i]),dom('p',HELP[k])))),
-  dom('p','Read the ticket! Some customers leave something out, like “No sauce”. Skip that step to keep your score.'),dom('p','Purple orders are outrageous: barely cooked, burnt black, ten layers high, or changed halfway. They tip a lot more. If a ticket fades, press Peek.'),dom('p','The Top and Side buttons change how you look at the food. Keys: 1, 2 and 3 switch rooms, V changes the view, Esc pauses.'),button('Got it',back,'hot')))}
+  dom('p','Read the ticket! Some customers leave something out, like “No sauce”. Skip that step to keep your score.'),dom('p','Purple orders are outrageous: barely cooked, burnt black, ten layers high, or changed halfway. They tip a lot more. If a ticket fades, press Peek.'),dom('p','In the restaurant you also seat groups, carry dishes on a tray and clean tables. Click what you want done, and line up several clicks in a row. Every job like Stir or Flip is there to help the food cook evenly, for a better score.'),dom('p','The Top and Side buttons change how you look at the food. Keys: 1, 2 and 3 switch rooms, V changes the view, Esc pauses.'),button('Got it',back,'hot')))}
 
 // ---- save slots ----
 const when=t=>{if(!t)return'Not dated';const d=new Date(t),n=new Date(),hm=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});return d.toDateString()===n.toDateString()?'Saved today at '+hm:'Saved '+d.toLocaleDateString()+' at '+hm};
@@ -86,7 +86,7 @@ const PAGES={
   if(first)out.push(box('panel sum',pic(110,80,()=>critter(55,80,.46,looks(0,{wave:1})),true),box('',dom('h3','Welcome to your kitchen!'),dom('p',CHAPTERS[0][1]),dom('p','You start with pizza. Serve good dishes to earn XP and unlock food from all over the world.'))));
   if(S.fresh){const l=S.fresh.split(' ').map(menuById).filter(Boolean);if(l.length)out.push(box('panel fresh',...l.slice(0,4).map(m=>dishPic(m,72)),dom('h3','New on the menu: '+l.map(m=>m.name).join(' and ')+'!')))}
   if(ready)out.push(box('panel fresh',dishPic(ready,64),dom('h3','Two recipes are ready to fuse!'),button('Open fusion',()=>{tab='fusion';fuseTab='ready';shopKey=''},'hot')));
-  out.push(tonight());if(S.day>1)out.push(cardRow());
+  out.push(placeRow());out.push(tonight());if(S.day>1)out.push(cardRow());
   out.push(box('two',box('panel center',dom('h3','Today’s special'),dishPic(sp,96),dom('b',sp.name),dom('small','Pays '+Math.round(50+lvl('chalk')*20)+'% more tips')),
    box('panel center',dom('h3','Next recipe'),nx?box('dark',dishPic(nx,96)):dishPic(sp,96),dom('b',nx?nx.name:'All unlocked'),nx?bar(S.xp-(pr?pr.xp:0),nx.xp-(pr?pr.xp:0)):null,dom('small',nx?num(S.xp)+' of '+num(nx.xp)+' XP':'You know every dish in the world'))));
   out.push(chapterPanel());if(S.day>1)out.push(styleRow());
@@ -112,19 +112,19 @@ const PAGES={
    dom('p','Saves stay in this browser on this computer. If you cook together, your partner’s computer keeps a copy too.'),button('Change kitchen',()=>{save();leave();slotsScreen()})]}
 };
 function shop(){
-  if(S.phase!=='shop'){if(shopKey!=='play'){shopKey='play';ov.hidden=true;frozen=false;openRecipe=null;tab='today';lastBell={};feed=[];feedAt=-9;for(const o of[walkers,saidAt,turnedAt])for(const k in o)delete o[k]}return}
+  if(S.phase!=='shop'){if(shopKey!=='play'){shopKey='play';ov.hidden=true;frozen=false;openRecipe=null;tab='today';lastBell={};feed=[];feedAt=-9;freshView();for(const o of[walkers,saidAt,turnedAt])for(const k in o)delete o[k]}return}
   if(S.nid<=popSeen)popSeen=0;
   frozen=false;
-  const key=JSON.stringify([S.day,S.coins,S.gems,S.up,S.decor,S.eq,S.fused,S.cooked,S.kname,S.names,S.gver,tab,openRecipe,S.pops.map(p=>p.n),S.card,S.style,S.helper,S.hired,S.town,S.gild,S.stick,S.ch,recTab,fuseTab,storyTab,albumTab,!!conn,roomCode,popSeen,S.kid]);if(key===shopKey)return;
-  const body0=ov.querySelector('.page'),keep=body0&&shopKey!=='play'&&body0.dataset.tab===tab+(openRecipe||'')?body0.scrollTop:0;const fresh=shopKey===''||shopKey==='play';shopKey=key;
+  const key=JSON.stringify([S.day,S.coins,S.gems,S.up,S.decor,S.eq,S.fused,S.cooked,S.kname,S.names,S.gver,tab,openRecipe,S.pops.map(p=>p.n),S.card,S.style,S.helper,S.hired,S.town,S.gild,S.stick,S.ch,recTab,fuseTab,storyTab,albumTab,!!conn,roomCode,popSeen,S.kid,S.h,S.hxp,S.place,hTab,hSlot,hShow,hArt,hArtBy,hWear]);if(key===shopKey)return;
+  const body0=ov.querySelector('.page'),keep=body0&&shopKey!=='play'&&body0.dataset.tab===tab+(openRecipe||'')+(tab==='house'?hTab+hSlot+hWear+hArtBy:'')?body0.scrollTop:0;const fresh=shopKey===''||shopKey==='play';shopKey=key;
   if(role==='guest')stashShared(S);
   if(fresh&&S.intro&&!shop.told){shop.told=1;howTo(()=>{shopKey=''});return}
   const pop=S.pops.find(p=>p.n>popSeen);if(pop){if(popOf(pop,()=>{popSeen=pop.n;shopKey=''}))return;popSeen=pop.n}
-  const nav=box('nav',...TABLIST.map(([k,n,f])=>{const ready=(k==='fusion'&&MENUS.some(canFuse))||(k==='street'&&Object.keys(TOWN).some(q=>!S.town[q]&&S.coins>=TOWN[q][2]))||(k==='helpers'&&Object.keys(HELPERS).some(q=>!own(S.hired,q)&&S.gems>=HELPERS[q][4])),b=button(n,()=>{tab=k;openRecipe=null;shopKey='';stageLook='street'},'tab'+(tab===k?' on':''),pic(48,48,f));b.setAttribute('aria-pressed',tab===k);if(ready)b.append(dom('em','!'));return b}));
-  const page=box('page',...PAGES[tab]());page.dataset.tab=tab+(openRecipe||'');
+  const nav=box('nav',...TABLIST.map(([k,n,f])=>{const ready=(k==='fusion'&&MENUS.some(canFuse))||(k==='street'&&Object.keys(TOWN).some(q=>!S.town[q]&&S.coins>=TOWN[q][2]))||(k==='helpers'&&Object.keys(HELPERS).some(q=>!own(S.hired,q)&&S.gems>=HELPERS[q][4])),b=button(n,()=>{tab=k;openRecipe=null;shopKey='';stageLook=k==='house'?'house':'street'},'tab'+(tab===k?' on':''),pic(48,48,f));b.setAttribute('aria-pressed',tab===k);if(ready)b.append(dom('em','!'));return b}));
+  const page=box('page',...PAGES[tab]());page.dataset.tab=tab+(openRecipe||'')+(tab==='house'?hTab+hSlot+hWear+hArtBy:'');
   const who=conn?box('who',dom('span','Cooking with '+(S.names[role==='guest'?0:1]||'your partner'))):roomCode&&role==='host'?box('who',dom('span','Room code: '+roomCode)):null;
-  screenOf('lobby'+(tab==='decor'?' side':''),box('bar0',box('',dom('h2',S.kname),dom('small','Day '+S.day+', '+SEASONS[today().season].toLowerCase())),who,box('purse',money(num(S.coins),'c',26),money(S.gems,'s',26))),box('main',nav,page),
-    box('foot',button('Leave',()=>{save();leave()}),button('Sound',()=>soundScreen(()=>{shopKey='';ov.className='';shop()})),button('How to play',()=>howTo(()=>{shopKey=''})),button('Open for day '+S.day,()=>{view=0;sel=null;send({t:'day'})},'hot open')));
+  screenOf('lobby'+(tab==='decor'||houseSide()?' side':''),box('bar0',box('',dom('h2',S.kname),dom('small','Day '+S.day+', '+SEASONS[today().season].toLowerCase())),who,box('purse',money(num(S.coins),'c',26),money(S.gems,'s',26))),box('main',nav,page),
+    box('foot',button('Leave',()=>{save();leave()}),button('Sound',()=>soundScreen(()=>{shopKey='';ov.className='';shop()})),button('How to play',()=>howTo(()=>{shopKey=''})),button((S.place==='house'?'Open restaurant':'Open stall')+(tab==='decor'||houseSide()?'':', day '+S.day),()=>{view=0;sel=null;send({t:'day'})},'hot open')));
   const pg=ov.querySelector('.page');pg.scrollTop=keep;
 }
 setInterval(()=>{if(S)shop()},120);

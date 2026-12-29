@@ -1,4 +1,4 @@
-const VERSION=7;
+const VERSION=8;
 // ---------- state ----------
 let S=null, role='solo', view=0, sel=null, held=null, pours={}, conn=null, peer=null, partnerView=-1;
 let cfg={me:'Chef',guest:'',line:'',music:.5,sound:.7,quiet:false}, toast=null, toastId=0, mouse={x:-99,y:-99}, lastBell={};
@@ -15,7 +15,7 @@ function cleanSave(o){
   const kid=typeof o.kid==='string'&&/^[a-z0-9]{4,12}$/.test(o.kid)?o.kid:Math.random().toString(36).slice(2,10).padEnd(8,'0');
   return{kid,kname:typeof o.kname==='string'&&o.kname.trim()?o.kname.trim().slice(0,18):'Our kitchen',at:Number.isFinite(o.at)?o.at:0,day:n(o.day,1),coins:n(o.coins,0),xp:n(o.xp,0),gems:n(o.gems,0),up,fans:bag(o.fans,null,12),cooked:bag(o.cooked,k=>MENUS.some(m=>m.id===k)),fused,decor,eq,
     n:o.n?bag(o.n,null,12):{served:Object.values(bag(o.cooked)).reduce((a,b)=>a+b,0),days:n(o.day,1)-1},stick:bag(o.stick,k=>STICK.some(q=>q[0]===k),12),sou:bag(o.sou,k=>/^[01]-\d+$/.test(k)),hired:bag(o.hired,k=>own(HELPERS,k)),
-    helper:own(HELPERS,o.helper)&&o.hired&&own(o.hired,o.helper)?o.helper:'',style:own(STYLES,o.style)?o.style:'classic',ch:clamp(n(o.ch,0),0,CHAPTERS.length),cb:n(o.cb,0),gild:bag(o.gild,k=>MENUS.some(m=>m.id===k)),town:bag(o.town,k=>own(TOWN,k))};
+    helper:own(HELPERS,o.helper)&&o.hired&&own(o.hired,o.helper)?o.helper:'',style:own(STYLES,o.style)?o.style:'classic',ch:clamp(n(o.ch,0),0,CHAPTERS.length),cb:n(o.cb,0),gild:bag(o.gild,k=>MENUS.some(m=>m.id===k)),town:bag(o.town,k=>own(TOWN,k)),h:cleanHouse(o.h),hxp:n(o.hxp,0),place:o.place==='house'?'house':'stall'};
 }
 // three save slots, plus copies of kitchens you cooked in as a guest
 let slot=1;const SLOTS=[1,2,3], slotKey=n=>'twospoons-slot'+n, SHARED='twospoons-shared';
@@ -58,7 +58,7 @@ let pendName='';
 function startDay(){
   S.fx=dayFx();S.phase='play';S.cs=[];S.spawned=0;S.total=Math.max(3,crowdOn(S.day)+lvl('sign')+fx('crowd'));S.next=0;S.log=[];S.fresh='';S.earned=0;S.pops=[];S.news=[];pours={};
   S.stock={};S.ref={};S.streak=0;S.saves=lvl('insure');S.kinds=[];S.gp=0;S.burst=fx('burst');S.rushing=0;
-  const ok=Object.keys(GOALS).filter(k=>(k!=='fusion'||Object.keys(S.fused).length>1)&&(k!=='mad'||S.day>12)&&(k!=='plain'||S.day>4)&&(k!=='kinds'||S.xp>1800)&&(k!=='homes'||S.xp>8000)&&(k!=='sweet'||S.xp>1200)&&(k!=='drinks'||S.xp>2500)),up=Math.floor(Math.min(S.day,600)/150);
+  const ok=Object.keys(GOALS).filter(k=>(k!=='fusion'||Object.keys(S.fused).length>1)&&(k!=='mad'||S.day>12)&&(k!=='plain'||S.day>4)&&(k!=='kinds'||S.xp>1800)&&(k!=='homes'||S.xp>8000)&&(k!=='sweet'||S.xp>1200)&&(k!=='drinks'||S.xp>2500)),up=Math.floor(Math.min(S.day,600)/150);S.hall=null;if(S.place==='house')openHouse();
   S.goals=S.day<2?[]:ok.sort(()=>Math.random()-.5).slice(0,2).map(k=>({k,n:k==='coins'?Math.round(choose(GOALS[k][2])*(1+Math.min(S.day,500)/25)/10)*10:choose(GOALS[k][2])+(['great','perfect','streak','quick'].includes(k)?up:0),have:0,done:false}));
 }
 const bump=(k,v,set)=>{for(const o of S.goals)if(o.k===k&&!o.done){o.have=set?Math.max(o.have,v):o.have+v;if(o.have>=o.n){o.done=true;S.gems++;tally('goals');news('Goal done! +1 golden spoon','good')}}};
@@ -105,7 +105,7 @@ let strokeOf={};
 function scoreStep(m,st,sp,d){
   if(sp.none){const n=st==='pour'?d.s.length*4:st==='cut'?d.a.length*2:st==='ice'?d.n:d.p.length;return clamp(100-n*20,0,100)}
   if(st==='cook'){
-    const one=t=>clamp(100-Math.max(0,Math.abs(t-SECS[sp.lv])-zone())*17,0,100);
+    const one=t=>clamp(100-Math.max(0,Math.abs(t-SECS[sp.lv])-zoneOf(d))*17,0,100);
     return m.flip?(one(d.t[0])+one(d.t[1]))/2:Math.max(0,one(d.t[0])-(d.care||sp.lv===3?0:15));
   }
   if(st==='pour')return(m.liquid?clamp(100-Math.max(0,Math.abs(d.f-sp.lv)-.035-lvl('ladle')*.009)*330,0,100):judge(d.s))*(d.k===sp.k?1:.3);
@@ -137,6 +137,7 @@ function act(who,a){
     if(a.t==='name'&&typeof a.v==='string'&&a.v.trim()){S.kname=a.v.trim().slice(0,18);save()}
     if(a.t==='day')startDay();
     if(a.t==='buy'&&own(UPS,a.k)){const p=UPS[a.k].cost[lvl(a.k)];if(p&&S.coins>=p){S.coins-=p;S.up[a.k]=lvl(a.k)+1;stickers();save()}}
+    houseShop(who,a);
     if(a.t==='decor'&&own(DECOR,a.k)){const[,spot,price,cur]=DECOR[a.k],purse=cur==='s'?'gems':'coins';
       if(!S.decor[a.k]&&S[purse]>=price){S[purse]-=price;S.decor[a.k]=1}
       if(S.decor[a.k]){S.eq[spot]=a.k;save()}}
@@ -148,14 +149,15 @@ function act(who,a){
     if(a.t==='help'&&own(HELPERS,a.k)){if(!own(S.hired,a.k)&&S.gems>=HELPERS[a.k][4]){S.gems-=HELPERS[a.k][4];S.hired[a.k]=0;S.helper=a.k}else if(own(S.hired,a.k))S.helper=S.helper===a.k?'':a.k;save()}
     return;
   }
+  if(houseAct(who,a))return;
   const c=S.cs.find(q=>q.id===a.c);if(!c)return;
   const m=MENUS[c.order.menu];
-  if(a.t==='order'){takeOrder(c);return}
+  if(a.t==='order'){if(!S.hall)takeOrder(c);return}
   if(a.t==='peek'){if(c.hide===0&&c.taken){c.hide=6;c.pat=Math.max(0,c.pat-.08)}return}
   if(a.t==='start'){if(c.taken&&!c.dish)c.dish={step:0,d:[newData(m.steps[0])]};return}
   if(!c.dish)return;
   const st=curStep(c),d=c.dish.d[c.dish.step];
-  if(a.t==='serve'){if(!st)serve(c);return}
+  if(a.t==='serve'){if(!st){if(S.hall){if(!c.plated){c.plated=1;hSay('ding',PASS[0],PASS[1])}}else serve(c)}return}
   if(!st)return;
   const advance=()=>{for(const w in pours)if(pours[w].c===c.id)delete pours[w];c.dish.step++;const n=curStep(c);if(n)c.dish.d.push(newData(n))};
   if(st==='cook'){
@@ -203,8 +205,11 @@ function serve(c){
     line:c.line||choose(m.drink?avg>89?['I heard a small angel. It burped.','One more. Then one more.','Colder than my ex. Perfect.','I would bathe in this.']:avg>74?['Ahhh. Yes.','That hit the spot.','Cheers, chef!','Slurp. That is a compliment.']:avg>49?['It is... wet.','I have had rain with more ideas.','Bold. Very bold.']:['Is this the dishwater?','My straw tried to leave.','I will stay thirsty, thanks.']:avg>89?['I would cross the city for this.','I need a minute. That was art.','Marry me. Or at least make seconds.','My ancestors felt that.']:avg>74?['Lovely! See you tomorrow.','Yes. This. Always this.','I am telling everybody.','Very, very good.']:avg>49?['It has... personality.','I have eaten worse. Today, even.','Brave choices were made.','My cat would like it.']:['Was the chef asleep?','I will tell people about this. Not nicely.','Is it finished? Oh no, it is.','I came hungry. I leave wiser.'])};
   remember(c,m,avg,rows,was);
   const fresh=unlocked(S.xp).filter(q=>!q.from&&q.xp>xp0);if(fresh.length){S.freshIds=[...(S.freshIds||[]),...fresh.map(q=>q.id)];for(const q of fresh)news('New recipe tomorrow: '+q.name,'good')}
-  if(!askDrink(c,m,avg))S.cs=S.cs.filter(q=>q!==c);
-  if(S.spawned>=S.total&&!S.cs.length){
+  if(S.hall||!askDrink(c,m,avg))S.cs=S.cs.filter(q=>q!==c);
+  if(!S.hall&&S.spawned>=S.total&&!S.cs.length)closeDay();
+}
+function closeDay(){
+  {
     S.fresh=(S.freshIds||[]).join(' ');S.freshIds=[];endOfDay();
     S.phase='shop';S.day++;S.card=-1;S.fx={};pours={};turnPage();stickers();S.special=MENUS.indexOf(choose(unlocked(S.xp)));save();
   }
@@ -223,7 +228,7 @@ function tick(){
 setInterval(tick,40);
 function send(a){if(role==='guest'){if(conn&&conn.open)conn.send({a,v:view})}else act('host',a)}
 // Big lists that rarely change are only sent when they do.
-const SLOW=['fans','cooked','fused','up','decor','eq','n','stick','sou','hired','gild','town'];
+const SLOW=['fans','cooked','fused','up','decor','eq','n','stick','sou','hired','gild','town','h'];
 // Drawings can be any length, so online play sends only the sauce added since the last message.
 let sent={},have={};
 function pack(s){
@@ -234,7 +239,7 @@ function pack(s){
   return{...s,...slow,cs:s.cs.map(c=>c.dish?{...c,dish:dish(c.id,c.dish)}:c),last:s.last&&{...s.last,d:{...s.last.d,dish:dish('L'+s.last.id,s.last.d.dish)}}};
 }
 function unpack(s){ // guest side; false means a piece went missing and the host must resend
-  let fine=true;for(const k of SLOW)if(!s[k]){if(S&&S[k]&&S.kid===s.kid)s[k]=S[k];else{fine=false;s[k]={}}}if(!own(s.eq,'wall'))s.eq={...FREE};const fill=q=>q&&q.d.forEach(d=>{const z=d&&d.z;if(!z)return;let l=have[d.k0];
+  let fine=true;for(const k of SLOW)if(!s[k]){if(S&&S[k]&&S.kid===s.kid)s[k]=S[k];else{fine=false;s[k]={}}}if(!own(s.eq,'wall'))s.eq={...FREE};if(!s.h.av)s.h=cleanHouse({});const fill=q=>q&&q.d.forEach(d=>{const z=d&&d.z;if(!z)return;let l=have[d.k0];
     if(!z.n)l=have[d.k0]=z.t;else if(l&&l.length===z.n&&l[z.n-1].length===z.m){l[z.n-1].push(...z.t[0]);l.push(...z.t.slice(1))}else{fine=false;l=l||[]}
     d.s=l;delete d.z});
   s.cs.forEach(c=>fill(c.dish));if(s.last&&s.last.d)fill(s.last.d.dish);return fine;

@@ -63,9 +63,9 @@ function glassSide(m,q){const G=glassOf(m),s=drinkState(q),low=G.stem||G.foot?11
   if(s.top&&s.L>.01){const a=s.shaken?mix(s.pc,m.col,.25):s.pc||s.bc,H0=G.b-y+8;g.globalAlpha=.93;g.fillStyle=s.shaken||!s.base?lin(0,y,0,G.b+6,lt(a,.28),a,dk(a,.16)):s.pc&&s.L>s.base+.02?(()=>{const L=g.createLinearGradient(0,y,0,G.b+6),k=clamp(1-s.base*(G.b-G.y)/H0,.05,.95);L.addColorStop(0,lt(s.pc,.25));L.addColorStop(Math.max(0,k-.22),s.pc);L.addColorStop(Math.min(1,k+.14),s.bc);L.addColorStop(1,dk(s.bc,.2));return L})():lin(0,y,0,G.b+6,lt(s.bc,.25),s.bc);g.fillRect(-120,y,240,H0+20);g.globalAlpha=1;
     if(s.shaken){for(let i=0;i<26;i++)el(-Wy+H(i)*Wy*2,y+4+H(i+5)*9,3+H(i)*3,3+H(i+2)*2,lt(a,.7)+'cc')}
     const sink=s.tops.filter(p=>SINKS.includes(m.tops[p.k][2]));sink.forEach((p,i)=>{const W=G.w(.93)-14,r=Math.floor(i/4);ing(m.tops[p.k][2],(((i%4)-1.5)/2+(r%2)*.12)*W,G.b-13-r*19,.42,i)});
-    for(let i=0;i<s.n;i++){const w=Math.max(16,Wy-15),r=Math.floor(i/3);iceCube(((i%3)-1)*w*.66+(r%2?w*.2:0)*(i%2?1:-1),y+11+r*28+sin(T*1.3+i*2)*1.6,.86,.35*sin(i*3+1)+sin(T+i)*.05)}
+    for(let i=0;i<s.n;i++){const w=Math.max(16,Wy-15),r=Math.floor(i/3);iceCube(((i%3)-1)*w*.66+(r%2?w*.2:0)*(i%2?1:-1),y+11+r*28+sin(T*1.3+i*2)*1.6-(1-falling(q.by('ice'),i)**2)*110,.86,.35*sin(i*3+1)+sin(T+i)*.05)}
     if(m.fizz)for(let i=0;i<16;i++){const p=(T*(.18+H(i)*.2)+H(i+4))%1;el((H(i*3)-.5)*Wy*1.7,G.b-(G.b-y)*p,1.6+H(i)*2,1.6+H(i)*2,'#ffffff88','#ffffffbb',.8)}}
-  else for(let i=0;i<s.n;i++)iceCube(((i%3)-1)*G.w(.9)*.55,G.b-17-Math.floor(i/3)*27,.86,.35*sin(i*3+1));
+  else for(let i=0;i<s.n;i++)iceCube(((i%3)-1)*G.w(.9)*.55,G.b-17-Math.floor(i/3)*27-(1-falling(q.by('ice'),i)**2)*150,.86,.35*sin(i*3+1));
   g.restore();
   if(s.top&&s.L>.03){el(0,y,Wy,Wy*.15,rad(-Wy*.3,y-4,Wy*1.5,lt(s.top,.6),lt(s.top,.2)));if(m.fizz)for(let i=0;i<8;i++)el((H(i+3)-.5)*Wy*1.5,y+(H(i)-.5)*Wy*.16,2.6,2,'#ffffffcc')}
   garnish(m,G,s,s.top?y:G.b-10,s.top?Wy:G.w(1));
@@ -77,8 +77,8 @@ function glassSide(m,q){const G=glassOf(m),s=drinkState(q),low=G.stem||G.foot?11
 function glassTop(m,q){const G=glassOf(m),s=drinkState(q),c=shellOf(m),R=112;shade(0,12,126,120,.3);if(G.saucer){el(0,3,128,128,'#d8c4d0');el(0,0,128,128,rad(-30,-40,190,'#fff','#efe2ea'))}
   if(G.ear)at(R-2,0,1,0,()=>rr(-6,-13,34,26,12,c?dk(c,.1):'#d8eef8dd'));el(0,0,R,R,c?rad(-30,-40,180,lt(c,.5),c,dk(c,.25)):rad(-30,-40,190,'#fff','#d4ecf6','#a8cfe0'));if(m.rim){el(0,0,R-5,R-5,null,m.rim,9);for(let i=0;i<60;i++)el(cos(i*.105)*(R-5),sin(i*.105)*(R-5),2.6,2.6,i%2?'#fff':lt(m.rim,.4))}
   el(0,0,R-11,R-11,c?dk(c,.45):'#8fb8cc88');if(s.top&&s.L>.01){const r=(R-11)*(.62+.38*s.L);el(0,0,r,r,rad(-r*.3,-r*.4,r*1.6,lt(s.top,.4),s.top,dk(s.top,.2)));if(!m.fizz)st(`M${-r*.5} ${r*.1}A${r*.5} ${r*.5} 0 1 1 ${r*.2} ${r*.45}`,lt(s.top,.5)+'88',7);else for(let i=0;i<24;i++){const a=i*2.4,d=Math.sqrt(i/24)*r*.9;el(cos(a)*d,sin(a)*d,2+H(i)*3,2+H(i)*3,'#ffffff66','#ffffffaa',1)}wet(-r*.45,-r*.6,r*.2,r*.07,-.6,.5)}
-  for(let i=0;i<s.n;i++){const a=i*2.4+.5,d=i?Math.sqrt(i/Math.max(6,s.n))*78:0;iceCube(cos(a)*d,sin(a)*d,1.12,a+sin(T+i)*.05)}
-  s.tops.forEach(p=>top0(m.tops[p.k][2],p.x*.86,p.y*.86,.5,((p.x*7+p.y*3)%60)/45));if(G.straw)at(58,-52,1,.7,()=>{const w=G.straw===2?24:15;rr(-w/2,-56,w,60,w/2,G.straw===3?'#c0c8d4':'#ff7f98');rr(-w/2+3,-52,4,48,2,'#ffffff88')})}
+  for(let i=0;i<s.n;i++){const a=i*2.4+.5,d=i?Math.sqrt(i/Math.max(6,s.n))*78:0;iceCube(cos(a)*d,sin(a)*d-(1-falling(q.by('ice'),i)**2)*90,1.12,a+sin(T+i)*.05)}
+  s.tops.forEach((p,j)=>top0(m.tops[p.k][2],p.x*.86,p.y*.86-(1-falling(q.by('scatter'),j)**2)*85,.5,((p.x*7+p.y*3)%60)/45));if(G.straw)at(58,-52,1,.7,()=>{const w=G.straw===2?24:15;rr(-w/2,-56,w,60,w/2,G.straw===3?'#c0c8d4':'#ff7f98');rr(-w/2+3,-52,4,48,2,'#ffffff88')})}
 // what a drink sits in while a machine is working on it
 function vesselOf(m,t,q){const k=ON[m.id],s=drinkState(q),c=s.pc||m.col,b=teaCol(m,t);shade(0,96,92,14,.4);
   if(k==='shaker'){pa('M-52 -26L-43 88Q-42 98 -30 98H30Q42 98 43 88L52 -26Z',lin(-52,0,52,0,'#8a94a8','#f8fbff','#b8c2d0','#eef2f8','#78829a'));pa('M-52 -26Q-48 -70 -26 -78H26Q48 -70 52 -26Z',lin(-52,0,52,0,'#98a2b4','#fff','#c4ccd8','#f0f4fa','#8590a6'));rr(-22,-104,44,30,10,lin(-22,0,22,0,'#98a2b4','#fff','#8a94a8'));rr(-55,-30,110,9,4.5,'#7a849a');rr(-36,20,72,30,8,c);wet(-28,-6,5,22,.06,.8)}

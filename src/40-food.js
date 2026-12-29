@@ -53,7 +53,7 @@ function sauceLine(s,c,w,f,tag='t'){
   g.drawImage(e.v,-150,-150,300,300);
 }
 function sauceRaw(s,c,w,f=p=>p){
-  for(const[q,col,dy]of[[w+3,dk(c,.32),2.4],[w,c,0],[w*.28,lt(c,.75)+'cc',-w*.2]]){g.lineWidth=q;g.strokeStyle=col;g.lineCap=g.lineJoin='round';
+  for(const[q,col,dy]of[[w+7,'#3a101828',4],[w+3,dk(c,.42),2.6],[w,mix(c,dk(c,.3),.35),.6],[w*.78,c,-w*.07],[w*.42,lt(c,.4),-w*.17],[w*.15,'#ffffffdd',-w*.25]]){g.lineWidth=q;g.strokeStyle=col;g.lineCap=g.lineJoin='round';
     for(const l of s){if(!l.length)continue;g.beginPath();const P0=l.map(f);g.moveTo(P0[0][0],P0[0][1]+dy);if(l.length===1)g.lineTo(P0[0][0]+.1,P0[0][1]+dy);
       for(let i=1;i<l.length-1;i++)g.quadraticCurveTo(P0[i][0],P0[i][1]+dy,(P0[i][0]+P0[i+1][0])/2,(P0[i][1]+P0[i+1][1])/2+dy);if(l.length>1)g.lineTo(P0[l.length-1][0],P0[l.length-1][1]+dy);g.stroke()}}
 }
@@ -75,7 +75,7 @@ const FORM={drink:{h:60},
  cupcake:{h:66,r:104,liner:'#ee8fae'},pasta:{h:58,cup:'#5a9a72'},donut:{h:38,r:104,wall:'#dc9c50',pl:1},cheesecake:{h:44,r:106,wall:'#fbe6ae',pl:1},coffee:{h:92,cup:'#6f97c4',ear:1},pie:{h:40,cup:'#c4ccd6'},
  icepop:{pop:1},dumpling:{h:46,cup:'#d9a05e',wood:1},curry:{h:52,cup:'#5a90b8'},waffle:{h:24,r:104,wall:'#d99a48',pl:1},affogato:{h:72,cup:'#d8a884'},piecake:{h:52,r:110,wall:'#d99c50',pl:1},icecupcake:{h:66,r:104,liner:'#7fc4dc'}};
 function pourPool(m,po,r){if(!po||!po.k)return;const c=m.pours[po.k][1],q=r*Math.sqrt(po.f);ruf(q,q,9,.015,T*.8);fl(rad(-q*.3,-q*.4,q*1.6,lt(c,.4),c,dk(c,.2)));wet(-q*.45,-q*.55,q*.2,q*.07,-.6,.5)}
-function foodT(m,t,po,done){
+function foodT0(m,t,po,done){
   const id=m.like||m.id,F=FORM[m.id],R=F.r||110,pc=po&&po.k?m.pours[po.k][1]:null,rw=d=>m.like?m.raw:d;
   if(m.like){const k=ON[m.id];t*=k==='freezer'||k==='blender'||k==='brew'?0:k==='hob'?.35:1;if(BOWLS[id]||id==='cookie'){newFood(m,t,po,R,pc);return}}
   if(id==='pizza'||id==='wingpizza'){const c=brown(rw('#f8e0ae'),t),ch=brown('#ffe98c',t*.45);ruf(R,R,13,.012,.4);fl(rad(-30,-40,190,lt(c,.45),c,dk(c,.3)));for(let i=0;i<16;i++)at(0,0,1,i*TAU/16+H(i),()=>el(R*.91,0,6+H(i)*4,9+H(i+3)*5,i%3?lt(c,.35)+'99':dk(c,.3)+'66'));
@@ -103,7 +103,7 @@ const drizzleW=m=>{const k=m.like||m.id;return k==='cupcake'?25:k==='donut'?22:k
 // everything on top of the food, in the order the chef added it
 function extras(m,D,by,cutR){m.steps.forEach((s,i)=>{const d=D[i];if(!d)return;
   if(s==='pour'&&!m.liquid&&d.k){sauceLine(d.s,m.pours[d.k][1],drizzleW(m));if((m.like||m.id)==='donut'){el(0,0,25,25,rad(4,6,30,'#e0ccd8','#f8f0f8'));el(0,0,25,25,null,'#a8683477',4)}}
-  if(s==='scatter')d.p.forEach(p=>top0(m.tops[p.k][2],p.x,p.y,.5,((p.x*7+p.y*3)%60)/45));
+  if(s==='scatter')d.p.forEach((p,j)=>{const q=falling(d,j),a=((p.x*7+p.y*3)%60)/45;q<1?(shade(p.x,p.y+6,20*q,14*q,.3),top0(m.tops[p.k][2],p.x,p.y-(1-q*q)*85,.5+(1-q)*.22,a+(1-q)*1.5)):top0(m.tops[p.k][2],p.x,p.y,.5,a)});
   if(s==='cut')d.a.forEach(a=>{const c=cos(a)*cutR,q=sin(a)*cutR;st(`M${-c} ${-q+1.5}L${c} ${q+1.5}`,'#7a3a2a55',6);st(`M${-c} ${-q}L${c} ${q}`,'#fff3dc',3)})})}
 const sized=(l,x)=>l.map(p=>p*x);
 // ---- stacked foods ----
@@ -127,7 +127,7 @@ function slabT(k,t,lid){
   if(k==='ice'){scoop(-30,-20,48,'#ffe9c4');scoop(34,-14,46,'#ffc9d6');scoop(0,34,46,'#fff4e0')}
   if(k==='pasta')noodles(76,'#ffc060',9);
 }
-function side(k,t,y,lid){ // y is where it sits; returns the new top
+function side0(k,t,y,lid){ // y is where it sits; returns the new top
   if(k==='bun'){if(lid){pa(`M-72 ${y+4}C-78 ${y-44} -42 ${y-56} 0 ${y-56}C42 ${y-56} 78 ${y-44} 72 ${y+4}C68 ${y+12} -68 ${y+12} -72 ${y+4}Z`,rad(-24,y-44,115,'#ffeabc','#f8b765','#d18040'));at(0,y-26,.86,0,seeds);wet(-32,y-40,20,6,-.35,.7);return y-56}rr(-71,y-26,142,28,[9,9,21,21],lin(0,y-26,0,y+2,'#ffe0a4','#f3ad5c','#cf7c42'));el(-20,y-20,36,3,'#fff2cc88');return y-26}
   if(k==='shell'){const c=brown('#fbe6ac',t);pa(`M-88 ${y-13}Q-44 ${y-3} 0 ${y-10}T88 ${y-13}Q90 ${y-5} 80 ${y-3}Q0 ${y+7} -80 ${y-3}Q-90 ${y-5} -88 ${y-13}Z`,lin(0,y-13,0,y+3,lt(c,.4),c,dk(c,.3)));return y-11}
   if(k==='dog'){rr(-104,y-38,208,40,20,lin(0,y-38,0,y,'#fff0c8','#eab068'));return y-24}
@@ -167,10 +167,10 @@ function layerT(k,x){if(flatTop(k)){shade(x,8,92,84,.25);ing(k,x,0,[2.05,2.2],k.
 function readDish(c){const m=MENUS[c.order.menu],D=c.dish.d,by=s=>{const i=m.steps.indexOf(s);return i>=0&&D[i]?D[i]:null},ck=by('cook'),step=c.dish.step;
   return{m,D,by,ck,po:by('pour'),stk:by('stack'),t:ck?(m.flip?Math.max(ck.t[ck.on?1-ck.side:0],ck.on&&ck.side===0?0:ck.t[0]):ck.t[0]):0,done:step>m.steps.indexOf('cook'),closed:step>m.steps.indexOf('stack')}}
 const naturalView=c=>{const m=MENUS[c.order.menu],s=curStep(c);return m.drink?(s==='scatter'||opaque(m)&&s?'top':'side'):m.base&&(s==='stack'||!s)?'side':'top'};
-function dish(c,x,y,r,mode){const q=readDish(c),k=r/125;mode=mode||naturalView(c);at(x,y,k,0,()=>q.m.drink?drinkDish(c,q,mode):q.stk||q.m.base?stackDish(c,q,mode):flatDish(c,q,mode))}
+function dishRaw(c,x,y,r,mode){const q=readDish(c),k=r/125;mode=mode||naturalView(c);at(x,y,k,0,()=>q.m.drink?drinkDish(c,q,mode):q.stk||q.m.base?stackDish(c,q,mode):flatDish(c,q,mode))}
 function flatDish(c,q,mode){const{m,D,by,po,t}=q,F=FORM[m.id];
   if(F.pop){at(0,0,mode==='side'?[.42,1]:1,0,()=>{popT(m,t,po);extras(m,D,by,90)});return}
-  if(mode==='top'){holder(m);foodT(m,t,po,q.done);extras(m,D,by,(F.r||100)+2);return}
+  if(mode==='top'){if(!BARE)holder(m);foodT(m,t,po,q.done);extras(m,D,by,(F.r||100)+2);return}
   const h=F.h,f=.4,R=F.r||110;
   shade(0,h*.5+34,128,30,.4);
   if(F.cup||F.liner){const c0=F.cup||F.liner,b=F.liner?.78:F.ear?.72:F.wood?1:.55,Y=-h*.35;if(F.ear)el(124,Y+h*.55,26,28,null,dk(c0,.1),13);
@@ -192,7 +192,7 @@ function stackDish(c,q,mode){const{m,stk,po,t}=q,K=KIND[m.id],M=MID[m.id],kt=m.b
   if(mode==='top'){plate(125);at(0,0,.98,0,()=>{slabT(K,kt);if(M)at(0,0,K==='dog'?1:.94,0,()=>slabT(M,t));const L=stk.p.slice(-3);L.forEach(p=>at(0,0,K==='dog'?[1,.42]:.86,0,()=>layerT(m.tops[p.k][2],p.x)));if(lid&&!inside)at(0,0,1,0,()=>slabT(K,kt,true))});if(sc)sauceLine(po.s,sc,12);if(lid&&inside)at(84,-72,.62,.25,()=>{shade(6,16,98,94,.35);slabT(K,kt,true)});return}
   shade(0,74,130,18,.35);el(0,66,122,20,'#d5c6dc');el(0,62,122,20,lin(0,42,0,82,'#fff','#e9deee'));el(0,60,92,12,'#ffffffaa');
   const n=stk.p.length,fit=Math.min(1,150/(60+n*14+(lid?50:0)));
-  at(0,62,[Math.max(.86,fit),fit],0,()=>{let y=side(K,kt,0);if(M)y=side(M,t,y+3);stk.p.forEach(p=>{layer(m.tops[p.k][2],p.x,y-4);y-=14});
+  at(0,62,[Math.max(.86,fit),fit],0,()=>{let y=side(K,kt,0);if(M)y=side(M,t,y+3);stk.p.forEach((p,j)=>{const u=falling(stk,j);layer(m.tops[p.k][2],p.x,y-4-(1-u*u)*120);y-=14});
     if(K==='dog')rr(-108,-18,216,24,12,lin(0,-18,0,6,'#ffd890','#e8a452','#c87c3a'));
     if(sc&&inside){sauceLine(po.s,sc,7,([a,b])=>[a*.6,y-1+b*.07],'in'+Math.round(y));po.s.flat().filter((p,i)=>i%9===0&&p[1]>20).slice(0,6).forEach(p=>drip(p[0]*.62,y+3,16,4.4,lt(sc,.2),sc));y-=5}
     let D0=0;if(lid){const y0=y;y=side(K,kt,y+4,true);D0=K==='bun'||K==='bao'?34:0}
