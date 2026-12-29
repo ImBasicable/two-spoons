@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Two Spoons</title>
+<style>body{margin:0;height:100vh;display:grid;place-items:center;background:#10242b;color:#fdf1d8;font:20px "Trebuchet MS",Verdana,sans-serif;text-align:center}</style></head>
+<body><p id="m" role="status">Warming up the kitchen...</p>
+<script>
+(async()=>{
+  // Where the newest game lives. This launcher never needs to change.
+  const HOME='https://raw.githubusercontent.com/ImBasicable/two-spoons/main/two-spoons.html', KEY='twospoons-app';
+  const good=t=>typeof t==='string'&&t.includes('const VERSION=')&&t.trimEnd().endsWith('</html>');
+  let page=null;
+  try{
+    const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),8000);
+    const r=await fetch(HOME+'?t='+Date.now(),{cache:'no-store',signal:stop.signal});
+    const t=r.ok?await r.text():'';clearTimeout(timer);
+    if(good(t)){page=t;try{localStorage.setItem(KEY,t)}catch(e){}}
+  }catch(e){}
+  if(!page){try{const t=localStorage.getItem(KEY);if(good(t))page=t}catch(e){}}
+  if(!page){document.getElementById('m').textContent='Could not download the game. Check your internet, then reload this page.';return}
+  document.open();document.write(page);document.close();
+})();
+</script></body></html>
