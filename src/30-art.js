@@ -55,11 +55,14 @@ function critter(x,y,s,o){
     const look=Math.max(-1,Math.min(1,(mx-x)/300)),Y=-46;
     at(0,-70,1,sin(t*.9)*.05+(yay?sin(t*4.4)*.06:0),()=>{const tw=H(Math.floor(t*1.3))>.75?sin(t*28)*.1:0;
       if(o.kind==='cat')for(const q of[-1,1])at(q*39,Y-39,[q,1],.12+q*tw,()=>{fur(0,-3,19,20,c,{len:9,hairs:6,seed:sd+q});pa('M-15 4Q-8 -36 12 -37Q24 -22 19 9Z',lin(0,-36,0,8,lt(c,.18),c));pa('M-7 3Q-3 -21 9 -23Q15 -12 12 6Z',lin(0,-22,0,6,'#ffc9c4','#ff9ca0'));fur(-2,5,7,5,pale,{len:8,hairs:0,seed:sd})});
+      if(o.kind==='mouse')for(const q of[-1,1])at(q*46,Y-40,1,q*tw,()=>{fur(0,0,29,28,c,{len:8,hairs:6,seed:sd+q});el(0,2,18,17,rad(0,0,20,'#ffd3d8','#ff9fb0'))});
+      if(o.kind==='bear'||o.kind==='panda')for(const q of[-1,1])at(q*42,Y-39,1,q*tw,()=>{fur(0,0,20,19,o.kind==='panda'?'#4a4050':c,{len:8,hairs:6,seed:sd+q});if(o.kind==='bear')el(0,3,10,9,pale)});
       if(o.kind==='bunny')for(const q of[-1,1])at(q*30,Y-40,[q,1],(q>0?1.0:.12)+sin(t*2+q)*.07+tw,()=>{fur(0,-34,16,38,c,{len:7,hairs:12,seed:sd+q});el(0,-32,8,27,lin(0,-60,0,0,'#ffd3d8','#ffabb8'))});
       ball(0,Y,64,52,c,{len:11,hairs:55});
       if(frog)for(const q of[-1,1])jelly(q*33,Y-44,21,20,c);
       if(o.kind==='cat'){for(const k of[-1,0,1])for(let i=0;i<3;i++)el(k*17,Y-41+Math.abs(k)*4+i*6,5.5-i*1.3,6,dk(c,.3)+'88')}
-      if(!frog){fur(-11,Y+19,15,11,pale,{len:6,hairs:3,seed:sd});fur(11,Y+19,15,11,pale,{len:6,hairs:3,seed:sd+9})}
+      if(o.kind==='panda')for(const q of[-1,1])at(q*27,Y,1,q*.4,()=>fur(0,0,18,21,'#4a4050',{len:6,seed:sd+q}));
+      if(o.kind==='bear')fur(0,Y+18,24,17,pale,{len:6,hairs:3,seed:sd});else if(!frog){fur(-11,Y+19,15,11,pale,{len:6,hairs:3,seed:sd});fur(11,Y+19,15,11,pale,{len:6,hairs:3,seed:sd+9})}
       if(!frog)fur(3,Y-49,9,7,lt(c,.25),{len:13,hairs:0,seed:sd+3});
       const ex=frog?33:27,ey=frog?Y-45:Y-1,bl=(t%3.7)<.13;
       for(const q of[-1,1]){const X=q*ex;
@@ -71,6 +74,10 @@ function critter(x,y,s,o){
       if(yay){pa(`M-13 ${Y+20}Q0 ${Y+25} 13 ${Y+20}Q13 ${Y+41} 0 ${Y+41}Q-13 ${Y+41} -13 ${Y+20}Z`,'#a8324f');el(0,Y+36,8,5,'#ff9aa5')}
       else{g.beginPath();if(cross)g.arc(0,Y+33,10,Math.PI*1.2,Math.PI*1.8);else{g.moveTo(-11,Y+20);g.quadraticCurveTo(-6,Y+28,0,Y+20);g.quadraticCurveTo(6,Y+28,11,Y+20)}g.stroke()}
       if(frog){for(let i=0;i<9;i++){const k=(i-4)/4;el(k*50,Y-62-(1-k*k)*7,9,12,rad(k*50-3,Y-68,16,'#ffe0a0','#f6b64f','#d98a3c'))}fur(0,Y-82,17,15,'#fff0d8',{len:9,hairs:14,seed:sd})}
+      if(o.wear==='flower'){for(let i=0;i<6;i++)jelly(36+cos(i*1.047)*11,Y-42+sin(i*1.047)*11,9,9,'#fff0f6');jelly(36,Y-42,7,7,'#ffc83e')}
+      if(o.wear==='cap'){pa(`M-42 ${Y-36}Q-40 ${Y-76} 4 ${Y-76}Q44 ${Y-74} 44 ${Y-38}Q0 ${Y-52} -42 ${Y-36}Z`,lin(0,Y-76,0,Y-36,'#8ab8f0','#4a7ac0'));pa(`M20 ${Y-46}Q66 ${Y-48} 72 ${Y-32}Q46 ${Y-38} 22 ${Y-34}Z`,'#3f68a8');el(2,Y-76,6,4,'#cfe4ff')}
+      if(o.wear==='crown'){pa(`M-28 ${Y-44}L-34 ${Y-82}L-14 ${Y-64}L0 ${Y-90}L14 ${Y-64}L34 ${Y-82}L28 ${Y-44}Q0 ${Y-54} -28 ${Y-44}Z`,lin(0,Y-90,0,Y-44,'#fff0a0','#ffc02e','#e0901c'));for(const[a,b,c1]of[[-18,-56,'#ff5a6a'],[0,-61,'#5ac8e0'],[18,-56,'#6fd08a']])el(a,Y+b,4.5,4.5,c1)}
+      if(o.wear==='glasses'){for(const q of[-1,1])el(q*27,Y,19,19,'#ffffff22','#5a3a5a',0),el(q*27,Y,19,19,null,'#5a3a5a',4);st(`M-8 ${Y-2}Q0 ${Y-7} 8 ${Y-2}`,'#5a3a5a',4)}
       if(o.wear==='apron'){for(let i=0;i<5;i++)jelly(-32+cos(i*1.257+.3)*10,Y-42+sin(i*1.257+.3)*10,8,8,'#ffb3c4');jelly(-32,Y-42,6,6,'#ffd66b')}
     });
   });

@@ -1,0 +1,3 @@
+// ---------- upgrade pictures for the drinks bar ----------
+Object.assign(UPIC,{thirst:()=>{rr(10,8,40,44,6,'#fff6e8');rr(10,8,40,12,6,'#e8685a');at(30,38,.17,0,()=>glassSide(menuById('mojito'),readDish(sample(menuById('mojito')))))},icebox:()=>{rr(9,12,42,38,8,'#8fd0ec');rr(13,16,34,18,5,'#e8f8ff');iceCube(23,38,.7,.2);iceCube(38,40,.6,-.3)},mixer:()=>at(30,31,.25,0,()=>{rr(-50,-90,100,180,14,'#fffaf0');vesselOf(menuById('frappe'),5,readDish(sample(menuById('frappe'))))})});
+Object.assign(UFX,{thirst:l=>12+l*3+'% of guests stay for a drink',icebox:l=>l?'Off by one ice cube costs '+Math.max(0,26-l*7)+'%':'Off by one ice cube costs 26%',mixer:l=>l?'+'+l*8+'% for drinks':'Normal drink tips'});

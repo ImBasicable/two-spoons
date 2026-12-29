@@ -96,7 +96,7 @@ const MENUS=[
   pours:{mango:['Mango','#f7a531'],melon:['Melon','#ef6277'],mintc:['Mint','#9fd8c4']},
   tops:{star:['Star candy','#f2b134','star'],sprk:['Sprinkle','#4fb3a5','sprinkle'],coco:['Coconut','#fffaf0','coconut'],kiwi:['Kiwi','#78a83c','kiwi']}}
 ];
-const LEVEL=['Light','Medium','Dark'], SECS=[6,10,14], FUSE_NEED=4;
+const LEVEL=['Light','Medium','Dark'], SECS=[6,10,14,3,17.4], FUSE_NEED=4;
 const menuById=id=>MENUS.find(m=>m.id===id);
 const NAMES=['Marmalade','Juniper','Bog','Smokey','Waffles','Otis','Clementine','Fig','Bramble','Zuzu','Pickle','Biscotti','Mochi','Pepper'];
 const KINDS=['cat','bunny','frog','cat','cat','bunny','cat','bunny','cat','frog','cat','bunny','cat','cat'];
@@ -124,7 +124,7 @@ const GOALS={great:['Score 80% or more',n=>n+' dishes',[3,4,5]],perfect:['Score 
 const GEAR={oven:['Deck oven','Turn'],grill:['Flat-top grill','Flip'],fryer:['Fryer','Shake'],hob:['Gas range','Stir'],blender:['Blender','Pulse'],brew:['Coffee machine','Swirl'],freezer:['Freezer','Turn']};
 const ON={pizza:'oven',burger:'grill',sundae:'blender',pancake:'grill',ramen:'hob',tostada:'fryer',hotdog:'grill',wings:'fryer',cupcake:'oven',pasta:'hob',donut:'fryer',sushi:'hob',toastie:'grill',cheesecake:'oven',coffee:'brew',pie:'oven',icepop:'freezer',crispy:'fryer',dumpling:'hob',curry:'hob',waffle:'grill',bao:'hob',ramenburger:'grill',sushitostada:'fryer',affogato:'brew',chickpan:'fryer',donutsand:'fryer',wingpizza:'oven',piecake:'oven',pastatoastie:'grill',noridog:'grill',icecupcake:'freezer'};
 const NONE={pour:'No sauce',scatter:'No toppings',stack:'No fillings',cut:'Do not slice'};
-const stepName=(m,s)=>({scatter:'Toppings',stack:'Stacking',pour:m.liquid?'Pouring':'Sauce',cut:'Slicing',cook:m.verb})[s];
+const stepName=(m,s)=>({scatter:'Toppings',stack:'Stacking',pour:m.liquid?'Pouring':'Sauce',cut:'Slicing',cook:m.verb,ice:'Ice'})[s];
 // sauce drawings a customer can ask for, as points around the middle of the food
 const SHAPES={heart:'a heart',star:'a star',smile:'a smile',swirl:'a swirl'};
 const shapeLines=k=>{const L=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n)),A=Math.PI*2;
