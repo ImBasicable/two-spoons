@@ -25,6 +25,8 @@ function venueLive(dt){const t=S.vn,D=VEN[t.k];t.t+=dt;t.full=Math.max(0,t.full-
   t.next-=dt;if(t.t<t.len&&t.next<=0&&t.gs.length<D.seats()){t.next=D.gap();const g=D.guest(t);if(g)t.gs.push(g)}
   t.evT-=dt;if(t.evT<=0&&t.t<t.len){t.evT=22+rnd(22);if(t.ev.length<2)t.ev.push({id:S.nid++,k:t.k==='pot'&&Math.random()<vup('dance')*.15/Object.keys(D.ev).length?'dance':choose(Object.keys(D.ev)),x:120+rnd(720),y:190+rnd(60),t:18})}for(const e of t.ev)e.t-=dt;t.ev=t.ev.filter(e=>e.t>0);
   D.live(dt,t,W(t.k).x);if(!S.vn)return;const cl=vCalm();for(const g of t.gs.slice()){if(!g.th&&!g.dk&&g.pat<.8&&Math.random()<dt*.012){const l=thirstL();if(l.length)g.th=choose(l)}if(!g.busy)g.pat-=dt*(D.hurry||.011)*cl*(VTYPE[g.ar]||VTYPE.norm)[1];if(g.pat<=0)D.late?D.late(g):vLeave(g,1)}
+  // guests whose dish was put aside still wait, only more slowly; if one goes home the dish goes too
+  for(const k of Object.keys(t.mk)){if(!k.includes('~'))continue;const m=t.mk[k],g=m.g!==undefined&&t.gs.find(g=>g.id===m.g);if(m.g!==undefined&&!g){delete t.mk[k];if(D.drop)D.drop(m,t)}else if(g&&g.busy)g.pat=Math.max(.05,g.pat-dt*(D.hurry||.011)*cl*.5)}
   for(const w of t.wk){const job=WD[t.k].staff[w.id][3],lv=wLv(t.k,w.id);w.do+=dt*(1+lv*.05);const need=(D.pace&&D.pace[job])||4;if(w.do>=need){if(job==='calm'){const g=t.gs.slice().sort((a,b)=>a.pat-b.pat)[0];const h=t.gs.find(g=>g.th);if(h)vDrink(h);else if(g)g.pat=Math.min(1,g.pat+.12);w.do=0}else if(D.work(job,68+Math.min(28,lv*1.1),t))w.do=0;else w.do=need-.4}}
   if(t.t>t.len&&(!t.gs.length||t.t>t.len+45))vDone()}
 function vDone(){const t=S.vn;if(!t)return;S.modeSum={k:t.k,a:t.n+' happy guests, '+t.sad+' left early',b:VEN[t.k].sum(t),money:t.money};wStat(t.k,'days');if(VEN[t.k].close)VEN[t.k].close(t,W(t.k).x);closeDay()}
@@ -32,7 +34,19 @@ function vDone(){const t=S.vn;if(!t)return;S.modeSum={k:t.k,a:t.n+' happy guests
 const thirstL=()=>{const l=unlocked(S.xp).filter(m=>m.drink&&!m.from),o=l.filter(m=>m.by&&m.by[0]===S.vn.k);return(o.length&&Math.random()<.7?o:l).map(m=>m.id)};
 function vDrink(g){const t=S.vn;g.dk=1;g.th=0;g.pat=Math.min(1,g.pat+.22);const v=vMoney(3+wRank(t.k)*.35);tally('sips');vJoy(2);vSay('pay',g.x||480,g.y||300,'+'+v)}
 function venueEvent(e){const t=S.vn,D=VEN[t.k];t.ev=t.ev.filter(q=>q!==e);const v=vMoney(D.ev[e.k][2]*(1+wRank(t.k)*.07),e.x,e.y);for(const g of t.gs)g.pat=Math.min(1,g.pat+.08);wGain(t.k,5);vJoy(8);if(D.onEv)D.onEv(e.k,t);return v}
-function venueAct(who,a){const t=S.vn,D=VEN[t.k];if(a.t==='fend'){vDone();return true}if(a.t==='vdr'){const g=t.gs.find(g=>g.id===a.g);if(g&&g.th)vDrink(g);return true}if(a.t==='vev'){const e=t.ev.find(e=>e.id===a.i);if(e)venueEvent(e);return true}
+// Picking another order while your hands are full: the open job waits in t.mk under 'who~id', so its guest, pot and food stay taken.
+// It comes back by itself when your hands are free again.
+const VPARK={bar:['vs'],banquet:['vs'],show:['vs'],hotel:['vs','hgo','htidy'],oma:['omake'],war:['vs'],ricem:['rdish','rjar'],chili:['cdish','cpep','cbarr','cduel'],dipm:['dserve'],haunt:['hput'],shack:['scook'],fast:['fcold'],belt:['vs'],bakery:['kmk','kfin','kfeed'],boba:['obtea','obgo'],ice:['ichurn','igo']},VSWAP={belt:1,bakery:1,boba:1,ice:1},PARKMAX=3;
+const parked=(t,who)=>Object.keys(t.mk).filter(k=>k.startsWith(who+'~')).sort((a,b)=>+a.split('~')[1]-+b.split('~')[1]);
+function parkBack(who,t){if(t.mk[who])return;const k=parked(t,who).pop();if(k){t.mk[who]=t.mk[k];delete t.mk[k]}}
+function venueAct(who,a){const t=S.vn;if(a.t==='vswap'){const k=a.k;if(typeof k==='string'&&k.startsWith(who+'~')&&own(t.mk,k)){const m=t.mk[k],o=t.mk[who];delete t.mk[k];if(o)t.mk[who+'~'+S.nid++]=o;t.mk[who]=m}return true}
+  const o=t.mk[who],can=o&&VPARK[t.k]&&VPARK[t.k].includes(a.t);if(!can){const r=venueDo(who,a);if(S.vn===t&&(a.t==='vj'||a.t==='vstop'))parkBack(who,t);return r}
+  // nothing done yet and nobody waits for it: simply change over, as before
+  if(VSWAP[t.k]&&!o.s.length&&o.g===undefined&&!o.it)return venueDo(who,a);
+  if(parked(t,who).length>=PARKMAX){news('Finish one of your paused dishes first','warn');return true}
+  const k=who+'~'+S.nid++;t.mk[k]=o;delete t.mk[who];const r=venueDo(who,a);if(S.vn!==t)return r;const n=t.mk[who];
+  if(!n){if(t.mk[k]){t.mk[who]=t.mk[k];delete t.mk[k]}}else if(VSWAP[t.k]&&n.id===o.id&&n.g===o.g&&t.mk[k]){t.mk[who]=o;delete t.mk[k]}return r}
+function venueDo(who,a){const t=S.vn,D=VEN[t.k];if(a.t==='fend'){vDone();return true}if(a.t==='vdr'){const g=t.gs.find(g=>g.id===a.g);if(g&&g.th)vDrink(g);return true}if(a.t==='vev'){const e=t.ev.find(e=>e.id===a.i);if(e)venueEvent(e);return true}
   if(a.t==='vj'){const m=t.mk[who];if(m&&m.s.length<m.js.length){m.s.push(clamp(Math.round(+a.v||0),0,100));if(m.s.length>=m.js.length){delete t.mk[who];vFinish(m,who,t)}}return true}
   if(a.t==='vstop'){const m=t.mk[who];delete t.mk[who];if(m&&D.drop)D.drop(m,t);return true}const r=D.act(a,who,t,W(t.k).x)!==false,m=S.vn&&t.mk[who];if(m&&m.rdy){delete m.rdy;delete t.mk[who];vFinish(m,who,t,1)}return r}
 // a finished job. Perfect ones may leave one more on the holding tray

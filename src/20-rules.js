@@ -1,4 +1,4 @@
-const VERSION=9;
+const VERSION=10;
 // ---------- state ----------
 let S=null, role='solo', view=0, sel=null, held=null, pours={}, conn=null, peer=null, partnerView=-1;
 let cfg={me:'Chef',guest:'',line:'',music:.5,sound:.7,quiet:false}, toast=null, toastId=0, mouse={x:-99,y:-99}, lastBell={};
