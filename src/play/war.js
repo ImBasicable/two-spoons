@@ -1,0 +1,4 @@
+PLAY.war=(t,x)=>{const P=PL_war,m=t.mk.host;for(let i=0;i<t.sp.length;i++){const s=t.sp[i],a=P.avg(s);if(a>=1-P.tol()*.4+(1-SKILL)*(Math.random()*.7-.25)){A('wpull',null,{i});return .5}if(Math.abs(s.w)<.7+(SKILL<1?-.35:0)){A('wturn',null,{i,v:1.5});return .5}}
+ if(t.rd){A('wshoo');return .35}if(m){A('vj',null,{v:sc()});return 2}if(t.f<.45){A('wlog');return .4}const z=t.gs.find(g=>g.zz);if(z){A('wwake',null,{g:z.id});return .5}
+ const free=t.sp.length<P.spitN(),g=t.gs.filter(g=>!g.st&&(free||P.fam[P.items[g.k].f][2]!=='spit')).sort((a,b)=>a.pat-b.pat)[0];if(g){A('vs',null,{g:g.id});return .7}if(!t.dr){A('wdrum');return .6}return .3};
+PLAY.war.shop=(x,w)=>{const P=PL_war;for(let n=0;n<P.partyN();n++){const b=P.beasts.map((_,i)=>i).filter(i=>P.beasts[i].rank<=wRank(w)&&P.food(x,i)>=P.beasts[i].need).sort((a,b)=>(x.tro[a]||0)-(x.tro[b]||0)||b-a)[0],h=P.free(x).slice(0,3);if(b!==undefined&&h.length)A('whunt',null,{w,b,h})}};

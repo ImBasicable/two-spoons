@@ -34,10 +34,10 @@ function count(k){
   if(k==='friends')return NAMES.reduce((t,n)=>t+storiesOf(n),0);if(k==='charm')return charm();
   if(k==='gilded')return Object.keys(S.gild).length;if(k==='town')return Object.keys(S.town).length;
   if(k==='upgrades')return Object.values(S.up).reduce((a,b)=>a+b,0);if(k==='coins')return S.n.earned||0;
-  if(k==='rank')return rankOf();if(k==='decorated')return Object.keys(S.h.own).length;if(k==='book')return Object.values(S.h.met).filter(Boolean).length;return S.n[k]||0}
+  if(k==='rank')return rankOf();if(k==='rooms')return Object.keys(S.h.rm).length+1;if(k==='decorated')return Object.keys(S.h.own).length;if(k==='book')return Object.values(S.h.met).filter(Boolean).length;return S.n[k]||0}
 const tally=(k,v=1)=>S.n[k]=(S.n[k]||0)+v;
 function news(t,k=''){S.news=[...(S.news||[]).slice(-5),{id:S.nid++,t,k}]}
-function stickers(){for(const[k,name,steps]of STICK){const v=count(k);let have=S.stick[k]||0;while(have<steps.length&&v>=steps[have]){have++;S.gems++;news('New sticker: '+name+' '+steps[have-1].toLocaleString('en'),'stick')}if(have)S.stick[k]=have}}
+function stickers(){vBook();for(const[k,name,steps]of STICK){const v=count(k);let have=S.stick[k]||0;while(have<steps.length&&v>=steps[have]){have++;S.gems++;news('New sticker: '+name+' '+steps[have-1].toLocaleString('en'),'stick')}if(have)S.stick[k]=have}}
 const chapterDay=i=>1+Math.floor(i*STORY_DAYS/CHAPTERS.length);
 const chapterHave=()=>{const c=CHAPTERS[S.ch];if(!c)return 0;return TOTALS.includes(c[2][0])?count(c[2][0]):count(c[2][0])-(S.cb||0)};
 const markChapter=()=>{const c=CHAPTERS[S.ch];S.cb=c&&!TOTALS.includes(c[2][0])?count(c[2][0]):0};
@@ -48,7 +48,7 @@ function turnPage(){ // at the end of a day: is this month's chapter finished?
 // ---- the crowd ----
 const crowdOn=d=>Math.round(5+(d<2?0:4.4*Math.log(1+d/7)));
 const seats=()=>6+lvl('seats');
-const gapNow=()=>{const two=role==='host'&&conn;return Math.max(two?7.5:14,(two?17:24)/(1+S.day/(two?170:260)))*fx('gap')};
+const gapNow=()=>{const two=role==='host'&&conn;return Math.max(two?7.5:14,(two?17:24)/(1+S.day/(two?170:260)))*(S.day<4&&S.spawned<3?.5:1)*fx('gap')};
 const madChance=()=>S.day<4?0:clamp(.05+Math.min(.3,S.day/1100)+fx('mad'),0,.9);
 const helpLv=k=>S.helper===k?HELP_LV.filter(v=>(S.hired[k]||0)>=v).length:0;
 const zone=()=>1+lvl('steady')*.25+fx('zone');
@@ -87,15 +87,17 @@ function spawn(){
   if(!special&&S.day===faceDay(i)&&S.day>1)c.fresh=1;
   S.cs.push(c);S.spawned++}
 function liveOn(dt){ // everything that happens by itself while the kitchen is open
+  if(S.vn)return venueLive(dt);if(S.fm)return farmLive(dt);if(S.fc)return facLive(dt);if(S.tk){takeLive(dt);if(S.phase!=='play')return}
+  if(S.shut>0){S.shut-=dt;if(S.shut<=0){S.shut=0;closeDay()}return}
   if(S.burst>0&&S.spawned>=Math.floor(S.total*.4)&&!S.rushing){S.rushing=S.burst;S.next=Math.min(S.next,.5);news('Rush! A whole group is coming in!','rush')}
   S.next-=dt;
   if(S.hall){hallLive(dt);if(S.phase!=='play')return}
-  if(!S.hall&&S.spawned<S.total&&S.cs.length<seats()&&(S.next<=0||!S.cs.length)){spawn();S.next=S.rushing>0?(S.rushing--,.9):gapNow();if(!S.rushing&&S.burst&&S.spawned>S.total*.4)S.burst=0}
-  const tough=1+Math.min(.9,S.day/480)*(role==='host'&&conn?1:.65),calm=.88**lvl('stool')*(1-Math.min(.35,charm()*.012))*fx('pat')*(helpLv('croak')?.92-.04*helpLv('croak'):1)*tough*(S.hall?houseCalm():1);
+  if(!S.hall&&!S.tk&&S.spawned<S.total&&S.cs.length<seats()&&(S.next<=0||!S.cs.length)){spawn();S.next=S.rushing>0?(S.rushing--,.9):gapNow();if(!S.rushing&&S.burst&&S.spawned>S.total*.4)S.burst=0}
+  const tough=1+Math.min(.9,S.day/480)*(role==='host'&&conn?1:.65),calm=.88**lvl('stool')*(1-Math.min(.35,charm()*.012))*fx('pat')*(helpLv('croak')?.92-.04*helpLv('croak'):1)*tough*(S.hall?houseCalm():S.tk?.3:1);
   for(const c of S.cs){
-    c.pat=Math.max(0,c.pat-dt/(c.taken?170:110)*calm*(c.mad==='rush'?2:1)*(c.taken?1:.9**lvl('radio'))*(c.plated?1-.12*hlv('warm'):1)*(S.hall&&c.w!==undefined&&c.pty&&!c.taken?.8:1));
+    c.pat=Math.max(0,c.pat-dt/(c.taken?170:110)*calm*(c.mad==='rush'?2:1)*(c.taken?1:.9**lvl('radio'))*(c.plated?1-.12*hlv('warm'):1)*(S.hall?tableCalm(c):1)*(S.hall&&c.w!==undefined&&c.pty&&!c.taken?.8:1));
     if(c.hide>0)c.hide=Math.max(0,c.hide-dt);
-    if(!c.taken){c.w=(c.w||0)+dt;const h=S.hall?0:helpLv('tilly');if(h&&c.w>9-1.4*h)takeOrder(c)}
+    if(!c.taken){c.w=(c.w||0)+dt;const h=S.hall||S.tk?0:helpLv('tilly');if(h&&c.w>9-1.4*h)takeOrder(c)}
     if(c.mad==='fickle'&&c.dish&&c.turn>0){c.turn-=dt;if(c.turn<=0){const m=MENUS[c.order.menu],l=m.steps.map((s,i)=>i).filter(i=>i>c.dish.step);if(l.length){const i=choose(l);c.order.sp[i]=stepFor(m,m.steps[i],1);c.turned=1;news(c.name+' changed their mind! Check the ticket.','warn')}}}
     if(curStep(c)==='cook'){const d=cookData(c),m=MENUS[c.order.menu],lv=c.order.sp[c.dish.step].lv;if(d.on){let v=fx('cook')*(1+.12*lvl('flame'));if(d.t[d.side]>=SECS[lv]){v*=.86**lvl('warmer');if(helpLv('ember'))v*=.62-.09*helpLv('ember')}
       d.t[d.side]=Math.min(20,d.t[d.side]+dt*v);const h=helpLv('bao2');if(h&&needsCare(c,d)&&d.t[0]>SECS[lv]*.5)act('host',{t:'care',c:c.id});if(h>2&&m.flip&&d.side===0&&d.t[0]>=SECS[lv])act('host',{t:'flip',c:c.id})}}

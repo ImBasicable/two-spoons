@@ -1,6 +1,6 @@
 // ---------- the restaurant: everything you can find, hire, buy and wear there ----------
 // table places: x, y, chairs. They open in this order.
-const HSPOT=[[430,322,4],[250,322,2],[610,322,2],[430,480,4],[790,322,4],[250,480,2],[610,480,6],[790,480,4]];
+const HSPOT=[[430,322,4],[250,480,2],[610,480,2],[790,322,4],[430,480,4],[250,322,2],[610,322,6],[790,480,4]];
 const PASS=[126,374],DOOR=[902,374];
 // upgrades: [name, about, prices, effect text]
 const growth=(a,k,n)=>Array.from({length:n},(_,i)=>{const v=a*k**i,r=v<1000?10:v<20000?100:1000;return Math.round(v/r)*r});
@@ -20,7 +20,7 @@ const HUPS={
  luck:['Guest book','Special groups visit more often',growth(350,2,10),l=>'+'+l*4+'% special groups'],
  stage:['Little stage','Happy groups leave golden spoons more often',growth(900,2.2,9),l=>1+l+'% per happy group']};
 // ---- staff: [name, kind, colour, job, what they say, price, currency] ----
-const JOBS={run:'Carries food',note:'Takes orders',mop:'Cleans tables',host:'Seats guests',cheer:'Entertains',all:'Does everything'};
+const JOBS={run:'Carries food',note:'Takes orders',mop:'Cleans tables',host:'Seats guests',cheer:'Entertains',cook:'Cooks orders',all:'Does everything'};
 const STAFF={
  momo:['Momo','cat','#ffd0a0','run','“I have never dropped a soup. Today.”',0,'c'],
  poppy:['Poppy','bunny','#ffc0d0','note','“And for the small bear?”',600,'c'],
@@ -37,6 +37,14 @@ const STAFF={
  quill:['Quill','cat','#8fa0c8','note','“I remember your order from last spring.”',95000,'c'],
  misty:['Misty','panda','#d0e8f0','mop','“I clean up before you spill.”',140000,'c'],
  maestro:['Maestro','bear','#e8b0a0','cheer','“From the top, with feeling.”',140,'s'],
+ olive:['Olive','mouse','#c8d890','cook','“Tiny hat, enormous flavour.”',3000,'c'],
+ waffle:['Waffle','bear','#e8c890','run','“Coming through! Hot! So hot!”',30000,'c'],
+ pepper:['Pepper','cat','#e8a090','cook','“If it is not on fire, it is not finished.”',45000,'c'],
+ belle:['Belle','bunny','#ffe0f0','host','“I saved you the good chairs.”',70000,'c'],
+ squeak:['Squeak','mouse','#d8d0e8','mop','“Crumbs fear me.”',110000,'c'],
+ truffle:['Truffle','panda','#e8dcd0','cook','“I smelled this order yesterday.”',160000,'c'],
+ ziggy:['Ziggy','frog','#a8d8c8','note','“Got it. Got it. Got it. Soup?”',210000,'c'],
+ saffron:['Saffron','bunny','#ffc880','cook','“Three stars? I only counted five.”',90,'s'],
  grand:['Grandma Plum','mouse','#c8b0d8','all','“Sit. Eat. I will do the rest.”',400000,'c']};
 const STAFF_MAX=30,staffCost=l=>Math.round(220*1.33**l/10)*10;
 // ---- groups of guests: [name, sizes, line, table money, rank needed, traits] ----
@@ -78,3 +86,17 @@ const BODIES=['cat','bunny','frog','bear','panda','mouse'],FURS=['#ffab5e','#fff
 const WEARS={hat:HATS,fit:FITS,trail:TRAILS};
 // ---- tonight in the restaurant: [name, about, effects] ----
 const HNIGHTS=[['A normal evening','Just good food and warm light.',{}],['Live music','Everybody is in a better mood.',{pat:.8}],['Family evening','Bigger groups, more spills.',{big:1},'spill'],['Date night','Couples everywhere.',{tip:1.1},'love'],['Two-for-one','Twice as many drinks.',{like:'drink'}],['Critics’ dinner','They all brought notebooks.',{tip:1.4,mad:.1},'critic'],['Wedding evening','One very long table of happiness.',{tip:1.2},'party'],['Silent supper','Nobody talks. Guests wait longer.',{pat:.7,xp:1.1}],['Dessert first','Because why not.',{like:'sweet'}],['Hot night','The chillies are winning.',{like:'hot'}],['Speed dining','They eat fast and leave fast.',{gap:.75,tip:1.1}],['Mystery menu','The strange dishes are popular.',{like:'weird'}],['Charity dinner','Coins are lower, spoons are likelier.',{tip:.85,spoon:.05}],['Royal visit','Shine the cutlery.',{tip:1.3},'vip'],['Reunion','Old friends, long stories.',{pat:.85},'slow'],['Full moon','Everyone is a little odd.',{mad:.15,xp:1.2}],['Art evening','Pretty sauces please people more.',{tip:1.15},'art'],['Staff party','Your staff walk faster tonight.',{staff:1.3}],['Open windows','A soft breeze, and flying napkins.',{pat:.9,mess:2}],['The long table','Six at a time.',{crowd:2},'big'],['Rain outside','Everybody comes in at once.',{gap:.8,crowd:2}],['Tasting menu','Tiny bites, huge bills.',{tip:1.25,mad:.05}],['Kitten evening','They walked in. They live here now.',{mess:1.5,pat:.85}],['Grand opening','Again. It worked last time.',{crowd:3,tip:1.1}]];
+
+// ---- rooms: [name, about, price, rank, free set, what it does, traits that love it, open air] ----
+const ROOMS=[
+ ['Dining room','Where it all began, right next to the kitchen.',0,0,'Market cosy','Food is always close',[],0],
+ ['Garden terrace','Roses, fairy lights and one very polite bee.',5000,5,'Garden party','Guests wait 20% longer',['party','spill'],1],
+ ['Cosy loft','Up the creaky stairs, under the old beams.',18000,14,'Library','Guests order seconds more often',['slow','drink'],0],
+ ['Candle cellar','Stone arches, old barrels, a hundred candles.',60000,24,'Opera house','+20% table money',['love','critic'],0],
+ ['Rooftop','The whole city under your table.',200000,36,'Midnight stars','+50% restaurant XP',['vip','big'],1],
+ ['River boat','Dinner drifts past the lanterns.',700000,50,'Coral reef','Guests eat 30% faster',['fast','weird'],1],
+ ['Treehouse','Built around a tree that was here first.',1500000,64,'Jungle canteen','Happy groups leave more golden spoons',['sweet','together'],0],
+ ['Moon dome','Table for two, 384,000 km from home.',3200000,80,'Moon rabbit','+40% table money',['hot','same','art'],1]];
+const ROOM_SLOTS=r=>r?HKEYS.filter(s=>!['door','pass','uniform','tray'].includes(s)&&!(ROOMS[r][7]&&s==='window')):HKEYS;
+const ROOM_DEF=ROOMS.map(r=>Math.max(0,THEMES.findIndex(t=>t[0]===r[4])));
+const roomUp=(r,k,l)=>{const v=k==='tb'?ROOMS[r][2]*.12*1.7**l:Math.max(300,ROOMS[r][2]*.05)*1.6**l;return Math.round(v/100)*100},ROOM_TB=5,ROOM_LV=10;

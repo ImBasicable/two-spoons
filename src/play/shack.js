@@ -1,0 +1,5 @@
+PLAY.shack=(t,x)=>{const P=PL_shack,m=t.mk.host;if(m){A('vj',null,{v:sc()});return m.id[0]==='f'&&/\d/.test(m.id[1])?4.5:m.id==='net'||m.id==='pot'?3.2:2.3}
+ if(!t.ph){if(t.bo){A('sbot');return .6}const r=t.rod.host;if(r&&r.s){A('shook');return .4}for(const[k,L]of[['snet',t.nt],['spot',t.pt]]){const i=L.findIndex(n=>!n.s||n.s===2&&!r);if(i>=0){A(k,null,{i});return .6}}if(r)return .2;if(t.hl.length&&Math.random()<.5){A('sdig',null,{i:t.hl[0].i});return .5}A('scast',null,{v:(t.hot+.5)/4});return 1.2}
+ if(t.pel){A('spel');return .6}for(let i=0;i<t.st.length;i++){const b=t.st[i];if(!b)continue;const q=P.items[b.id];if(P.flips(q)&&b.fl===undefined&&b.a>q.s*(.5+(1-SKILL)*Math.random()*.4)&&b.a<q.s*.9||b.a>=q.s+.2+(1-SKILL)*Math.random()*6){A('stap',null,{i});return .5}}
+ const g=t.gs.filter(g=>!g.st).sort((a,b)=>a.pat-b.pat)[0];if(g&&t.wt.length<2){A('scook',null,{g:g.id});return .6}return .2};
+PLAY.shack.shop=(x,w)=>{const P=PL_shack;for(const[k,L,o]of[['sboat',P.boats,'bt'],['sbait',P.bait,'bs']])for(let i=L.length-1;i>0;i--)if(wRank(w)>=L[i].rank&&(x[o][i]||L[i].p<S.coins*.3)){A(k,null,{w,k:i});break}};

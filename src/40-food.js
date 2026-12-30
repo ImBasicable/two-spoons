@@ -191,8 +191,8 @@ function stackDish(c,q,mode){const{m,stk,po,t}=q,K=KIND[m.id],M=MID[m.id],kt=m.b
   const inside=saucedInside(m),lid=q.closed&&m.base.top&&(!inside||c.dish.step>m.steps.indexOf('pour')),sc=po&&po.k?m.pours[po.k][1]:null;
   if(mode==='top'){plate(125);at(0,0,.98,0,()=>{slabT(K,kt);if(M)at(0,0,K==='dog'?1:.94,0,()=>slabT(M,t));const L=stk.p.slice(-3);L.forEach(p=>at(0,0,K==='dog'?[1,.42]:.86,0,()=>layerT(m.tops[p.k][2],p.x)));if(lid&&!inside)at(0,0,1,0,()=>slabT(K,kt,true))});if(sc)sauceLine(po.s,sc,12);if(lid&&inside)at(84,-72,.62,.25,()=>{shade(6,16,98,94,.35);slabT(K,kt,true)});return}
   shade(0,74,130,18,.35);el(0,66,122,20,'#d5c6dc');el(0,62,122,20,lin(0,42,0,82,'#fff','#e9deee'));el(0,60,92,12,'#ffffffaa');
-  const n=stk.p.length,fit=Math.min(1,150/(60+n*14+(lid?50:0)));
-  at(0,62,[Math.max(.86,fit),fit],0,()=>{let y=side(K,kt,0);if(M)y=side(M,t,y+3);stk.p.forEach((p,j)=>{const u=falling(stk,j);layer(m.tops[p.k][2],p.x,y-4-(1-u*u)*120);y-=14});
+  const n=stk.p.length,fit=Math.min(K==='dog'?1.34:1.3,150/(60+n*14+(lid?50:0)));
+  at(0,62,[clamp(fit,.86,K==='dog'?1.03:1.14),fit],0,()=>{let y=side(K,kt,0);if(M)y=side(M,t,y+3);stk.p.forEach((p,j)=>{const u=falling(stk,j);layer(m.tops[p.k][2],p.x,y-4-(1-u*u)*120);y-=14});
     if(K==='dog')rr(-108,-18,216,24,12,lin(0,-18,0,6,'#ffd890','#e8a452','#c87c3a'));
     if(sc&&inside){sauceLine(po.s,sc,7,([a,b])=>[a*.6,y-1+b*.07],'in'+Math.round(y));po.s.flat().filter((p,i)=>i%9===0&&p[1]>20).slice(0,6).forEach(p=>drip(p[0]*.62,y+3,16,4.4,lt(sc,.2),sc));y-=5}
     let D0=0;if(lid){const y0=y;y=side(K,kt,y+4,true);D0=K==='bun'||K==='bao'?34:0}

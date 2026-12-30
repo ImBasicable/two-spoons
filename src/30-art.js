@@ -13,7 +13,9 @@ const pa=(d,f,s,lw)=>{const p=new Path2D(d);if(f){g.fillStyle=f;g.fill(p)}if(s){
 const at=(x,y,s,r,fn)=>{g.save();g.translate(x,y);g.rotate(r||0);Array.isArray(s)?g.scale(...s):g.scale(s,s);fn();g.restore()};
 const glow=(x,y,r,c,a=.5)=>{g.save();g.globalCompositeOperation='lighter';g.globalAlpha=a;g.fillStyle=rad(x,y,r,c,c.length===7?c+'00':'#00000000');g.fillRect(x-r,y-r,r*2,r*2);g.restore()};
 const shade=(x,y,a,b,o=.3)=>{g.save();g.translate(x,y);g.scale(1,b/a);g.fillStyle=rad(0,0,a,`rgba(35,12,30,${o})`,`rgba(35,12,30,${o*.6})`,'rgba(35,12,30,0)');g.beginPath();g.arc(0,0,a,0,TAU);g.fill();g.restore()};
-const text=(t,x,y,s,c,al='center')=>{g.font=`bold ${s}px "Trebuchet MS",Verdana,sans-serif`;g.textAlign=al;g.textBaseline='middle';g.fillStyle=c;g.fillText(t,x,y)};
+const text=(t,x,y,s,c,al='center')=>raw(tr(t),x,y,s,c,al);
+// already translated text
+const raw=(t,x,y,s,c,al='center')=>{g.font=`bold ${s}px "Trebuchet MS",Verdana,sans-serif`;g.textAlign=al;g.textBaseline='middle';g.fillStyle=c;g.fillText(t,x,y)};
 // paint once into a sprite, then reuse it: x,y,w,h is the area the drawing covers
 const sprites=new Map();
 function bake(k,x,y,w,h,fn,q=2){let c=sprites.get(k);if(!c){c=document.createElement('canvas');c.width=Math.ceil(w*q);c.height=Math.ceil(h*q);const old=g;g=c.getContext('2d');g.scale(q,q);g.translate(-x,-y);g.lineCap=g.lineJoin='round';fn();g=old;sprites.set(k,c)}g.drawImage(c,x,y,w,h)}

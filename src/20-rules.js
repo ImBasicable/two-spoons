@@ -1,4 +1,4 @@
-const VERSION=8;
+const VERSION=9;
 // ---------- state ----------
 let S=null, role='solo', view=0, sel=null, held=null, pours={}, conn=null, peer=null, partnerView=-1;
 let cfg={me:'Chef',guest:'',line:'',music:.5,sound:.7,quiet:false}, toast=null, toastId=0, mouse={x:-99,y:-99}, lastBell={};
@@ -6,7 +6,7 @@ const rnd=n=>Math.floor(Math.random()*n), choose=a=>a[rnd(a.length)], clamp=(v,a
 const own=(o,k)=>!!o&&Object.prototype.hasOwnProperty.call(o,k);
 function cleanSave(o){
   if(!o||typeof o!=='object')return null;
-  const n=(v,lo)=>Number.isFinite(v)?clamp(Math.floor(v),lo,1e7):lo,up={},decor={},eq={...FREE},fused={};
+  const n=(v,lo)=>Number.isFinite(v)?clamp(Math.floor(v),lo,2e9):lo,up={},decor={},eq={...FREE},fused={};
   const bag=(o,ok,len)=>{const r={};if(o&&typeof o==='object')for(const k of Object.keys(o).slice(0,400))if(k!=='__proto__'&&(!ok||ok(k)))r[k.slice(0,len||20)]=n(o[k],0);return r};
   for(const k in UPS){const v=o.up&&own(o.up,k)?n(+o.up[k],0):0;if(v)up[k]=Math.min(v,UPS[k].cost.length)}
   for(const k in DECOR){if(o.decor&&own(o.decor,k)&&o.decor[k])decor[k]=1;if(!DECOR[k][2])decor[k]=1}
@@ -15,7 +15,7 @@ function cleanSave(o){
   const kid=typeof o.kid==='string'&&/^[a-z0-9]{4,12}$/.test(o.kid)?o.kid:Math.random().toString(36).slice(2,10).padEnd(8,'0');
   return{kid,kname:typeof o.kname==='string'&&o.kname.trim()?o.kname.trim().slice(0,18):'Our kitchen',at:Number.isFinite(o.at)?o.at:0,day:n(o.day,1),coins:n(o.coins,0),xp:n(o.xp,0),gems:n(o.gems,0),up,fans:bag(o.fans,null,12),cooked:bag(o.cooked,k=>MENUS.some(m=>m.id===k)),fused,decor,eq,
     n:o.n?bag(o.n,null,12):{served:Object.values(bag(o.cooked)).reduce((a,b)=>a+b,0),days:n(o.day,1)-1},stick:bag(o.stick,k=>STICK.some(q=>q[0]===k),12),sou:bag(o.sou,k=>/^[01]-\d+$/.test(k)),hired:bag(o.hired,k=>own(HELPERS,k)),
-    helper:own(HELPERS,o.helper)&&o.hired&&own(o.hired,o.helper)?o.helper:'',style:own(STYLES,o.style)?o.style:'classic',ch:clamp(n(o.ch,0),0,CHAPTERS.length),cb:n(o.cb,0),gild:bag(o.gild,k=>MENUS.some(m=>m.id===k)),town:bag(o.town,k=>own(TOWN,k)),h:cleanHouse(o.h),hxp:n(o.hxp,0),place:o.place==='house'?'house':'stall'};
+    helper:own(HELPERS,o.helper)&&o.hired&&own(o.hired,o.helper)?o.helper:'',style:own(STYLES,o.style)?o.style:'classic',ch:clamp(n(o.ch,0),0,CHAPTERS.length),cb:n(o.cb,0),gild:bag(o.gild,k=>MENUS.some(m=>m.id===k)),town:bag(o.town,k=>own(TOWN,k)),h:cleanHouse(o.h),hxp:n(o.hxp,0),place:own(MODES,o.place)?o.place:'stall',w:cleanWorld(o.w),shuf:o.shuf===0||o.shuf===false?0:1,bag:Array.isArray(o.bag)?o.bag.filter(k=>own(MODES,k)).slice(0,40):[],seen:bag(o.seen,k=>own(MODES,k))};
 }
 // three save slots, plus copies of kitchens you cooked in as a guest
 let slot=1;const SLOTS=[1,2,3], slotKey=n=>'twospoons-slot'+n, SHARED='twospoons-shared';
@@ -40,7 +40,7 @@ async function copyCode(box){
 let savedAt=0;
 function save(){if(role==='guest')return false;const o=cleanSave({...S,at:Date.now()});if(writeSlot(slot,o)){S.at=o.at;savedAt=o.at;return true}return false}
 const lvl=k=>(S&&S.up[k])||0;
-const unlocked=xp=>MENUS.filter(m=>m.from?!!S.fused[m.id]:xp>=m.xp);
+const unlocked=xp=>MENUS.filter(m=>m.from?!!S.fused[m.id]:m.by?wRank(m.by[0])>=m.by[1]:xp>=m.xp);
 const cookedOf=id=>S.cooked[id]||0;
 const needOf=m=>m.need||FUSE_NEED;
 const canFuse=m=>m.from&&!S.fused[m.id]&&m.from.every(id=>cookedOf(id)>=needOf(m)&&unlocked(S.xp).some(q=>q.id===id));
@@ -52,13 +52,13 @@ const needsCare=(c,d)=>{const m=MENUS[c.order.menu];return d.on&&!m.flip&&!d.car
 function newState(){
   const s=load()||cleanSave({});
   S={...s,phase:'shop',cs:[],spawned:0,total:0,next:0,nid:1,last:null,log:[],names:[cfg.me,''],fresh:'',ver:VERSION,gver:0,stock:{},ref:{},streak:0,special:0,goals:[],earned:0,pops:[],news:[],fx:{},card:-1,recent:[],intro:!load()};
-  if(!S.cb)markChapter();if(s.at)stickers();S.news=[];S.special=MENUS.indexOf(choose(unlocked(S.xp)));if(pendName){S.kname=pendName;pendName=''}save();
+  if(!S.cb&&S.ch>0)markChapter();if(s.at)stickers();S.news=[];S.special=MENUS.indexOf(choose(unlocked(S.xp)));if(pendName){S.kname=pendName;pendName=''}save();
 }
 let pendName='';
 function startDay(){
-  S.fx=dayFx();S.phase='play';S.cs=[];S.spawned=0;S.total=Math.max(3,crowdOn(S.day)+lvl('sign')+fx('crowd'));S.next=0;S.log=[];S.fresh='';S.earned=0;S.pops=[];S.news=[];pours={};
-  S.stock={};S.ref={};S.streak=0;S.saves=lvl('insure');S.kinds=[];S.gp=0;S.burst=fx('burst');S.rushing=0;
-  const ok=Object.keys(GOALS).filter(k=>(k!=='fusion'||Object.keys(S.fused).length>1)&&(k!=='mad'||S.day>12)&&(k!=='plain'||S.day>4)&&(k!=='kinds'||S.xp>1800)&&(k!=='homes'||S.xp>8000)&&(k!=='sweet'||S.xp>1200)&&(k!=='drinks'||S.xp>2500)),up=Math.floor(Math.min(S.day,600)/150);S.hall=null;if(S.place==='house')openHouse();
+  S.fx=dayFx();S.phase='play';S.cs=[];S.spawned=0;S.total=Math.max(3,crowdOn(S.day)+lvl('sign')+fx('crowd'));S.next=0;S.log=[];S.fresh='';S.earned=0;S.shut=0;S.best=null;S.pops=[];S.news=[];pours={};
+  S.modeSum=null;S.houseSum=null;S.stock={};S.ref={};S.streak=0;S.saves=lvl('insure');S.kinds=[];S.gp=0;S.burst=fx('burst');S.rushing=0;
+  const ok=Object.keys(GOALS).filter(k=>(k!=='fusion'||Object.keys(S.fused).length>1)&&(k!=='mad'||S.day>12)&&(k!=='plain'||S.day>4)&&(k!=='kinds'||S.xp>1800)&&(k!=='homes'||S.xp>8000)&&(k!=='sweet'||S.xp>1200)&&(k!=='drinks'||S.xp>2500)),up=Math.floor(Math.min(S.day,600)/150);S.hall=S.tk=S.fm=S.fc=S.vn=null;S.bag=(S.bag||[]).filter(k=>k!==S.place);S.seen[S.place]=1;if(S.place==='house')openHouse();if(OPEN[S.place])OPEN[S.place]();
   S.goals=S.day<2?[]:ok.sort(()=>Math.random()-.5).slice(0,2).map(k=>({k,n:k==='coins'?Math.round(choose(GOALS[k][2])*(1+Math.min(S.day,500)/25)/10)*10:choose(GOALS[k][2])+(['great','perfect','streak','quick'].includes(k)?up:0),have:0,done:false}));
 }
 const bump=(k,v,set)=>{for(const o of S.goals)if(o.k===k&&!o.done){o.have=set?Math.max(o.have,v):o.have+v;if(o.have>=o.n){o.done=true;S.gems++;tally('goals');news('Goal done! +1 golden spoon','good')}}};
@@ -137,7 +137,7 @@ function act(who,a){
     if(a.t==='name'&&typeof a.v==='string'&&a.v.trim()){S.kname=a.v.trim().slice(0,18);save()}
     if(a.t==='day')startDay();
     if(a.t==='buy'&&own(UPS,a.k)){const p=UPS[a.k].cost[lvl(a.k)];if(p&&S.coins>=p){S.coins-=p;S.up[a.k]=lvl(a.k)+1;stickers();save()}}
-    houseShop(who,a);
+    houseShop(who,a);worldShop(who,a);if(a.t==='shuf'){S.shuf=S.shuf?0:1;save()}
     if(a.t==='decor'&&own(DECOR,a.k)){const[,spot,price,cur]=DECOR[a.k],purse=cur==='s'?'gems':'coins';
       if(!S.decor[a.k]&&S[purse]>=price){S[purse]-=price;S.decor[a.k]=1}
       if(S.decor[a.k]){S.eq[spot]=a.k;save()}}
@@ -149,15 +149,15 @@ function act(who,a){
     if(a.t==='help'&&own(HELPERS,a.k)){if(!own(S.hired,a.k)&&S.gems>=HELPERS[a.k][4]){S.gems-=HELPERS[a.k][4];S.hired[a.k]=0;S.helper=a.k}else if(own(S.hired,a.k))S.helper=S.helper===a.k?'':a.k;save()}
     return;
   }
-  if(houseAct(who,a))return;
+  if(houseAct(who,a)||modeAct(who,a))return;
   const c=S.cs.find(q=>q.id===a.c);if(!c)return;
   const m=MENUS[c.order.menu];
   if(a.t==='order'){if(!S.hall)takeOrder(c);return}
   if(a.t==='peek'){if(c.hide===0&&c.taken){c.hide=6;c.pat=Math.max(0,c.pat-.08)}return}
-  if(a.t==='start'){if(c.taken&&!c.dish)c.dish={step:0,d:[newData(m.steps[0])]};return}
+  if(a.t==='start'){if(c.taken&&!c.dish&&!c.plated)delete c.chef,c.dish={step:0,d:[newData(m.steps[0])]};return}
   if(!c.dish)return;
   const st=curStep(c),d=c.dish.d[c.dish.step];
-  if(a.t==='serve'){if(!st){if(S.hall){if(!c.plated){c.plated=1;hSay('ding',PASS[0],PASS[1])}}else serve(c)}return}
+  if(a.t==='serve'){if(!st){if(S.tk)cooked(c);else if(S.hall){if(!c.plated){c.plated=1;evRm=0;hSay('ding',PASS[0],PASS[1])}}else serve(c)}return}
   if(!st)return;
   const advance=()=>{for(const w in pours)if(pours[w].c===c.id)delete pours[w];c.dish.step++;const n=curStep(c);if(n)c.dish.d.push(newData(n))};
   if(st==='cook'){
@@ -190,12 +190,12 @@ function act(who,a){
 function serve(c){
   const m=MENUS[c.order.menu],rows=[['Waiting',Math.round(clamp(c.pat*125,0,100))]];
   m.steps.forEach((st,i)=>rows.push([stepName(m,st),Math.round(scoreStep(m,st,c.order.sp[i],c.dish.d[i]))]));
-  const w=rows.map((r,i)=>i&&S.style==='artist'&&m.steps[i-1]==='pour'&&!m.liquid?2:1),avg=Math.round(rows.reduce((s,r,i)=>s+r[1]*w[i],0)/w.reduce((a,b)=>a+b,0));
+  const w=rows.map((r,i)=>i&&S.style==='artist'&&m.steps[i-1]==='pour'&&!m.liquid?2:1),raw=Math.round(rows.reduce((s,r,i)=>s+r[1]*w[i],0)/w.reduce((a,b)=>a+b,0)),avg=c.auto?Math.min(raw,c.auto):raw;if(c.auto)for(const r of rows)if(r!==rows[0])r[1]=Math.min(r[1],c.auto);
   const fan=own(S.fans,c.name)?S.fans[c.name]:0,special=S.special===c.order.menu,was=cookedOf(m.id),xp0=S.xp;
-  if(avg>=80)S.streak++;else if(S.streak&&S.saves>0){S.saves--;news('Second chance used. Your streak lives on.','good')}else S.streak=0;
+  if(c.auto);else if(avg>=80)S.streak++;else if(S.streak&&S.saves>0){S.saves--;news('Second chance used. Your streak lives on.','good')}else S.streak=0;
   const strange=!c.mad?1:c.mad==='critic'?(avg>=85?2.5+lvl('pen')*.4:.5):MADS[c.mad][2]+lvl('earplugs')*.12;
   let tip=avg/10*(1+Math.min(fan,5)*.1)*(1+clamp(S.streak-1,0,5)*.1)*(special?1.5+lvl('chalk')*.2:1)*(m.from?1.5:1)*(1+lvl('jar')*.1)*fx('tip')*(1+.02*Object.keys(S.town).length)*strange*worth(m)*(helpLv('mr')?1.05+.05*helpLv('mr'):1)*(m.drink?1+lvl('mixer')*.08:1);
-  if(S.style==='perfect')tip*=avg<80?0:avg>=95?2:1;tip=Math.round(tip);
+  if(S.style==='perfect')tip*=avg<80?0:avg>=95?2:1;const home=avg>=50?farmFresh(c):1;tip=Math.round(tip*home);
   const gem=(avg>=95&&(S.gp=(S.gp||0)+1)<=3?1:0)+(Math.random()<lvl('clover')*.02+fx('spoon')?1:0);
   if(avg>=75)S.fans[c.name]=fan+1+fx('fan');if(fx('fan')&&!STORY_AT.includes(S.fans[c.name])&&STORY_AT.includes(S.fans[c.name]-1)&&avg>=75)S.fans[c.name]--;
   S.coins+=tip;S.earned+=tip;tally('earned',tip);S.xp+=Math.round(avg*(1+lvl('books')*.08)*fx('xp')*(helpLv('sage')?1.08+.05*helpLv('sage'):1));S.gems+=gem;S.log.push(avg);
@@ -204,14 +204,16 @@ function serve(c){
   S.last={id:S.nid+++S.day*10000,cid:c.id,menu:c.order.menu,name:c.name,look:c.look,rows,avg,tip,gem,mad:c.mad,d:{id:-9,order:c.order,dish:c.dish},drink:!!m.drink,streak:S.streak,special,
     line:c.line||choose(m.drink?avg>89?['I heard a small angel. It burped.','One more. Then one more.','Colder than my ex. Perfect.','I would bathe in this.']:avg>74?['Ahhh. Yes.','That hit the spot.','Cheers, chef!','Slurp. That is a compliment.']:avg>49?['It is... wet.','I have had rain with more ideas.','Bold. Very bold.']:['Is this the dishwater?','My straw tried to leave.','I will stay thirsty, thanks.']:avg>89?['I would cross the city for this.','I need a minute. That was art.','Marry me. Or at least make seconds.','My ancestors felt that.']:avg>74?['Lovely! See you tomorrow.','Yes. This. Always this.','I am telling everybody.','Very, very good.']:avg>49?['It has... personality.','I have eaten worse. Today, even.','Brave choices were made.','My cat would like it.']:['Was the chef asleep?','I will tell people about this. Not nicely.','Is it finished? Oh no, it is.','I came hungry. I leave wiser.'])};
   remember(c,m,avg,rows,was);
-  const fresh=unlocked(S.xp).filter(q=>!q.from&&q.xp>xp0);if(fresh.length){S.freshIds=[...(S.freshIds||[]),...fresh.map(q=>q.id)];for(const q of fresh)news('New recipe tomorrow: '+q.name,'good')}
-  if(S.hall||!askDrink(c,m,avg))S.cs=S.cs.filter(q=>q!==c);
-  if(!S.hall&&S.spawned>=S.total&&!S.cs.length)closeDay();
+  const fresh=unlocked(S.xp).filter(q=>!q.from&&!q.by&&q.xp>xp0);if(fresh.length){S.freshIds=[...(S.freshIds||[]),...fresh.map(q=>q.id)];for(const q of fresh)news('New recipe: '+q.name+'!','good')}
+  if(S.hall||S.tk||!askDrink(c,m,avg))S.cs=S.cs.filter(q=>q!==c);
+  if(!S.hall&&!S.tk&&(!S.best||avg>S.best.avg))S.best={id:m.id,avg,name:c.name,line:S.last.line};
+  if(!S.hall&&!S.tk&&S.spawned>=S.total&&!S.cs.length)S.shut=2.8;
 }
 function closeDay(){
   {
     S.fresh=(S.freshIds||[]).join(' ');S.freshIds=[];endOfDay();
-    S.phase='shop';S.day++;S.card=-1;S.fx={};pours={};turnPage();stickers();S.special=MENUS.indexOf(choose(unlocked(S.xp)));save();
+    if(S.best){const f=S.day===1;if(f)S.coins+=40;S.pops.push({n:S.nid++,kind:'day',day:S.day,avg:Math.round(S.log.reduce((a,b)=>a+b,0)/Math.max(1,S.log.length)),got:S.earned,b:S.best,f});S.best=null}
+    farmNight();supNight();S.phase='shop';S.hall=S.tk=S.fm=S.fc=S.vn=null;S.day++;shuffleMode();S.card=-1;S.fx={};pours={};turnPage();stickers();S.special=MENUS.indexOf(choose(unlocked(S.xp)));save();
   }
 }
 let frozen=false,prev=performance.now(),netT=0;
@@ -229,6 +231,8 @@ setInterval(tick,40);
 function send(a){if(role==='guest'){if(conn&&conn.open)conn.send({a,v:view})}else act('host',a)}
 // Big lists that rarely change are only sent when they do.
 const SLOW=['fans','cooked','fused','up','decor','eq','n','stick','sou','hired','gild','town','h'];
+// what you own in the other modes travels in small pieces, because the fields change all the time
+function eachW(w,f){for(const k of WKEYS)for(const a in w[k])if(a==='x')for(const b in w[k].x)f(k+'.x.'+b,w[k].x,b);else f(k+'.'+a,w[k],a)}
 // Drawings can be any length, so online play sends only the sauce added since the last message.
 let sent={},have={};
 function pack(s){
@@ -236,10 +240,11 @@ function pack(s){
       return{...o,z:ok?{n:p.n,m:p.m,t:[d.s[p.n-1].slice(p.m),...d.s.slice(p.n)]}:{n:0,t:d.s},k0:key}},
     dish=(id,q)=>q&&{...q,d:q.d.map((d,i)=>thin(id+'.'+i,d))};
   const slow={};for(const k of SLOW){const j=JSON.stringify(s[k]);if(sent['$'+k]===j)slow[k]=undefined;else sent['$'+k]=j}
-  return{...s,...slow,cs:s.cs.map(c=>c.dish?{...c,dish:dish(c.id,c.dish)}:c),last:s.last&&{...s.last,d:{...s.last.d,dish:dish('L'+s.last.id,s.last.d.dish)}}};
+  const wd={};let wf=0;if(s.w)eachW(s.w,(p,o,a)=>{const j=JSON.stringify(o[a]);if(sent['w'+p]!==j){if(!sent['w'+p])wf=1;sent['w'+p]=j;wd[p]=o[a]}});
+  return{...s,...slow,w:undefined,wd,wf,cs:s.cs.map(c=>c.dish?{...c,dish:dish(c.id,c.dish)}:c),last:s.last&&{...s.last,d:{...s.last.d,dish:dish('L'+s.last.id,s.last.d.dish)}}};
 }
 function unpack(s){ // guest side; false means a piece went missing and the host must resend
-  let fine=true;for(const k of SLOW)if(!s[k]){if(S&&S[k]&&S.kid===s.kid)s[k]=S[k];else{fine=false;s[k]={}}}if(!own(s.eq,'wall'))s.eq={...FREE};if(!s.h.av)s.h=cleanHouse({});const fill=q=>q&&q.d.forEach(d=>{const z=d&&d.z;if(!z)return;let l=have[d.k0];
+  let fine=true;for(const k of SLOW)if(!s[k]){if(S&&S[k]&&S.kid===s.kid)s[k]=S[k];else{fine=false;s[k]={}}}if(!own(s.eq,'wall'))s.eq={...FREE};if(!s.h.av)s.h=cleanHouse({});if(s.wf||!(S&&S.w&&S.kid===s.kid)){if(!s.wf)fine=false;s.w=cleanWorld({})}else s.w=S.w;for(const p in s.wd||{}){const q=p.split('.');if(own(s.w,q[0]))q.length>2?s.w[q[0]].x[q[2]]=s.wd[p]:s.w[q[0]][q[1]]=s.wd[p]}delete s.wd;delete s.wf;const fill=q=>q&&q.d.forEach(d=>{const z=d&&d.z;if(!z)return;let l=have[d.k0];
     if(!z.n)l=have[d.k0]=z.t;else if(l&&l.length===z.n&&l[z.n-1].length===z.m){l[z.n-1].push(...z.t[0]);l.push(...z.t.slice(1))}else{fine=false;l=l||[]}
     d.s=l;delete d.z});
   s.cs.forEach(c=>fill(c.dish));if(s.last&&s.last.d)fill(s.last.d.dish);return fine;

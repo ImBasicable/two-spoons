@@ -1,0 +1,6 @@
+{const L=PL_oma,O=L.items,V9=VEN.oma;const rate=(g,k,x)=>{const c=O[k],kn=L.known(g),h=g.h,l=h.length?h[h.length-1][1]:0,end=g.i===g.n-1;let s=Math.random()*3+(c.v/60);for(const q of c.ta){if(kn.includes(q))s+=9;if(kn.includes(q+10))s-=14}if(h.some(q=>q[0]===c.f))s-=8;s+=c.w>=l||end&&['swe','orc','fin'].includes(c.f)?4:-4;if(!end&&c.w>2+g.i)s-=2;return s};
+PLAY.oma=(t,x)=>{const m=t.mk.host;if(m){A('vj',null,{v:sc()});return 1.7}const w=t.gs.find(g=>g.st==='towel');if(w){A('otow',null,{g:w.id});return .7}
+const g=t.gs.filter(g=>g.st==='wait').sort((a,b)=>a.pat-b.pat)[0];if(!g)return .3;if(t.ask<=0&&g.kn.length<3){A('oask',null,{g:g.id});if(t.ask>0)return .8}
+const dumb=Math.random()>.35+SKILL*.65,b=t.tray.slice().sort((a,c)=>rate(g,c.k,x)-rate(g,a.k,x))[0];if(b&&(rate(g,b.k,x)>5||dumb||g.pat<.4)){A('ogive',null,{g:g.id,i:b.i});return .9}
+const k=dumb?choose(x.box):x.box.slice().sort((a,c)=>rate(g,c,x)-rate(g,a,x))[0];A('omake',null,{g:g.id,k});return 1.4};
+PLAY.oma.shop=(x,w)=>{const l=L.lots();l.forEach((q,i)=>{let n=0;while(n++<20&&!L.au(x).l[i][1]&&x.fish.length<6&&L.price(q,L.au(x).l[i][0])<Math.min(S.coins*.15,q.from*1.9))A('obid',null,{w,i})});for(let i=0;i<4;i++){const k=vPick('oma');if(!x.box.includes(k))A('ocase',null,{w,k})}}}
